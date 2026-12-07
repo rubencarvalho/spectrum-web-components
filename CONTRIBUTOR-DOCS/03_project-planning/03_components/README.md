@@ -83,6 +83,7 @@
     - [Dropzone migration plan](dropzone/migration-plan.md)
     - [Dropzone migration roadmap](dropzone/rendering-and-styling-migration-analysis.md)
 - Field Group
+    - [Field group migration plan](field-group/migration-plan.md)
     - [Field Group migration roadmap](field-group/rendering-and-styling-migration-analysis.md)
 - Field Label
     - [Field label migration roadmap](field-label/rendering-and-styling-migration-analysis.md)

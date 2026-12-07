@@ -127,6 +127,14 @@
       "types": "./dist/components/dropzone/index.d.ts",
       "import": "./dist/components/dropzone/index.js"
     },
+    "./components/field-group": {
+      "types": "./dist/components/field-group/index.d.ts",
+      "import": "./dist/components/field-group/index.js"
+    },
+    "./components/field-group/index.js": {
+      "types": "./dist/components/field-group/index.d.ts",
+      "import": "./dist/components/field-group/index.js"
+    },
     "./components/icon": {
       "types": "./dist/components/icon/index.d.ts",
       "import": "./dist/components/icon/index.js"
@@ -536,6 +544,12 @@
       ],
       "components/dropzone/index.js": [
         "dist/components/dropzone/index.d.ts"
+      ],
+      "components/field-group": [
+        "dist/components/field-group/index.d.ts"
+      ],
+      "components/field-group/index.js": [
+        "dist/components/field-group/index.d.ts"
       ],
       "components/icon": [
         "dist/components/icon/index.d.ts"

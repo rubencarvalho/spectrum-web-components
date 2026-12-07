@@ -1,0 +1,83 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as FieldGroupStories from './stories/field-group.stories';
+
+<Meta of={FieldGroupStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A field group consists of:
+
+- **Items**: the fields in the default slot, such as native checkboxes, radios, or other form controls. The group lays them out and does not manage their value, selection, or validity.
+- **Description** (optional), provided through the `description` slot: guidance text for the whole group
+- **Error text** (optional), provided through the `error-text` slot: shown with an alert icon in place of the description while the group is `invalid`
+
+The group has no visible label slot. Name it with `accessible-label` or `accessible-labelledby` (see [Labelling](#labelling)).
+
+<Canvas of={FieldGroupStories.Anatomy} />
+
+## Options
+
+### Labelling
+
+The group is exposed with `role="group"`, so it needs an accessible name. Two attributes provide one. When both are set, `accessible-labelledby` wins:
+
+1. **`accessible-labelledby`** (highest precedence): space-separated element `id`s, resolved against the group's root node, for naming the group with content it does not own, such as a nearby heading.
+2. **`accessible-label`**: a string accessible name for a group with no visible label.
+
+The examples follow precedence order. The `accessible-labelledby` example references the heading above its group.
+
+<Canvas of={FieldGroupStories.Labelling} />
+
+### Sizes
+
+Field groups come in four sizes: small (`s`), medium (`m`), large (`l`), and extra-large (`xl`). Medium is the default. The size changes the gap between items and the font size of the description and error text. The group does not pass `size` to its items, so set the size on each item.
+
+<Canvas of={FieldGroupStories.Sizes} />
+
+### Orientation
+
+The `orientation` attribute stacks items in a column (`vertical`, the default) or places them in a row (`horizontal`). Horizontal items wrap onto new rows when they do not fit.
+
+<Canvas of={FieldGroupStories.Orientation} />
+
+## States
+
+### Invalid
+
+The `invalid` attribute shows supplied `error-text` instead of the description. Without an `error-text` slot, the description stays visible in the error color. An alert icon shows beside the message or description, or on its own when there is neither, so the state never relies on color alone. The icon is decorative. The error text is what assistive technology reads, as the group's description.
+
+`invalid` is a visual and descriptive state. The group does not validate its items and does not set `aria-invalid`, which is not allowed on `role="group"`. Set `invalid` from your own validation, and set `aria-invalid` on the individual items that are in error.
+
+Always pair `invalid` with slotted `error-text`. Without it, the dev-mode console warns that the error is conveyed by color and icon alone.
+
+<Canvas of={FieldGroupStories.Invalid} />
+
+## Accessibility
+
+### Features
+
+The group is exposed as a `group` with an accessible name and, when present, an accessible description. It adds no keyboard behavior of its own: <kbd>Tab</kbd> moves through the focusable items in DOM order, and each item keeps its native keyboard interaction.
+
+#### ARIA implementation
+
+- **Group role**: an inner container has `role="group"`. The host has no role.
+- **Group name**: the browser announces one name, in the order `accessible-labelledby`, then `accessible-label`. See [Labelling](#labelling).
+- **Group description**: the slotted `description`, or the `error-text` while `invalid`, is associated through `aria-describedby`. An `accessible-describedby` reference is combined with it rather than replacing it. Error text is not a live region.
+- **Invalid state**: conveyed by the error text and the alert icon. The group does not set `aria-invalid`.
+- **Dev-mode warnings**: the console warns when a group has no accessible name, sets both `accessible-label` and `accessible-labelledby`, references an `id` that does not exist, has `aria-label` or `aria-labelledby` set on the host, or is `invalid` without `error-text`.
+
+### Best practices
+
+- Name every group. Use `accessible-labelledby` when a visible heading already names the group, and `accessible-label` otherwise. Do not set both.
+- Set `accessible-label` or `accessible-labelledby` instead of `aria-label` or `aria-labelledby` on the host. Host ARIA attributes do not name the group.
+- Always pair `invalid` with slotted `error-text` so the error is not conveyed by color and icon alone.
+- Give each item its own visible label. The group name should describe the set, not repeat an item.
+- Use `accessible-describedby` for guidance that lives outside the group, such as a note shared with other fields.
+
+<Canvas of={FieldGroupStories.Accessibility} />
+
+<DocsFooter />
