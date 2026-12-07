@@ -257,7 +257,7 @@ No `--mod-*` properties will be exposed. New `--swc-*` component-level propertie
 
 Each exposed `--swc-*` property must be documented with a `@cssprop` JSDoc tag on the primary SWC component class.
 
-Initial expectation for alert banner: `--swc-alert-banner-background-color`, `--swc-alert-banner-color`, `--swc-alert-banner-min-height`, `--swc-alert-banner-max-inline-size`, `--swc-alert-banner-font-size`, `--swc-alert-banner-icon-size`, `--swc-alert-banner-padding-block`, `--swc-alert-banner-padding-inline-start`, and `--swc-alert-banner-gap`. Only values that change by variant, CJK, or forced colors are exposed.
+Exposed: `--swc-alert-banner-background-color` (changes by variant) and `--swc-alert-banner-line-height` (changes for CJK). Color, sizing, spacing, and the maximum width are fixed tokens because they do not change by variant, state, CJK, or forced colors. Consumers size the banner with `max-inline-size` on the host.
 
 ### Behavioral semantics
 

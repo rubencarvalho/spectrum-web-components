@@ -100,12 +100,16 @@ export abstract class AlertBannerBase extends SpectrumElement {
     }
   }
 
+  /**
+   * Closes the banner by setting `open` to `false`. Unlike a user dismissal,
+   * it does not dispatch `swc-close`.
+   */
   public close(): void {
     this.open = false;
   }
 
   protected handleKeydown(event: KeyboardEvent): void {
-    if (event.code === 'Escape' && this.dismissible) {
+    if (event.key === 'Escape' && !event.defaultPrevented && this.dismissible) {
       this.shouldClose();
     }
   }

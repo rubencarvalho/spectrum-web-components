@@ -50,6 +50,8 @@ import '@adobe/spectrum-wc/components/alert-banner/swc-alert-banner.js';
 
 The `open`, `dismissible`, and `variant` attributes, the default and `action` slots, and the `close()` method keep their names and values.
 
+An invalid `variant` value now stays on the `variant` property and attribute, logs a warning in development, and renders as `neutral`. In Spectrum 1, the element removed the attribute and reset the property to an empty string.
+
 ## Update your code
 
 ### 1. Rename the tag and the action button
@@ -82,7 +84,7 @@ The `open`, `dismissible`, and `variant` attributes, the default and `action` sl
 </swc-alert-banner>
 ```
 
-See the [Button migration guide](?path=/docs/button-migration-guide--docs) for the other button changes.
+See the [Button migration guide](?path=/docs/components-button-migration-guide--docs) for the other button changes.
 
 ### 2. Listen for `swc-close`
 
@@ -108,11 +110,13 @@ banner.addEventListener('swc-close', (event) => {
 
 - The message is announced when the banner opens. The inner container has `role="alert"`, and the host is hidden until `open` is set.
 - The decorative variant icon is hidden from assistive technology. Put the meaning in the message text instead of relying on the icon.
-- The dismiss button is named "Close". It is reachable with `Tab` and activates with `Enter` or `Space`. When the banner is `dismissible`, `Escape` also dismisses it.
+- The dismiss button is named "Close". It is reachable with <kbd>Tab</kbd> and activates with <kbd>Enter</kbd> or <kbd>Space</kbd>. When the banner is `dismissible`, <kbd>Escape</kbd> also dismisses it.
 
 ## Styling
 
-Spectrum 2 exposes a small set of `--swc-alert-banner-*` custom properties on `<swc-alert-banner>`.
+{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+
+Spectrum 2 exposes only the custom properties that change by variant or language, on `<swc-alert-banner>`. Set sizing, such as a maximum width, with regular CSS on the element.
 
 <div
   style={{
@@ -127,22 +131,19 @@ Spectrum 2 exposes a small set of `--swc-alert-banner-*` custom properties on `<
   <code>{'--mod-alert-banner-*'}</code> properties <strong>do not apply</strong>{' '}
   to <code>{'<swc-alert-banner>'}</code>. Remove or replace every{' '}
   <code>{'--mod-alert-banner-*'}</code> override with the{' '}
-  <code>{'--swc-alert-banner-*'}</code> equivalents below.
+  <code>{'--swc-alert-banner-*'}</code> equivalents below. Spectrum 1 properties
+  for sizing, font size, text color, and spacing have no equivalent. Use regular
+  CSS on the element for sizing, such as <code>max-inline-size</code>.
 </div>
 
 ### Public custom properties
 
-| Custom property                           | Description                            |
-| ----------------------------------------- | -------------------------------------- |
-| `--swc-alert-banner-background-color`     | Background color of the banner         |
-| `--swc-alert-banner-color`                | Text and icon color                    |
-| `--swc-alert-banner-min-height`           | Minimum block size                     |
-| `--swc-alert-banner-max-inline-size`      | Maximum inline size                    |
-| `--swc-alert-banner-font-size`            | Message font size                      |
-| `--swc-alert-banner-line-height`          | Message line height                    |
-| `--swc-alert-banner-icon-size`            | Size of the variant icon               |
-| `--swc-alert-banner-gap`                  | Space between the icon and the message |
-| `--swc-alert-banner-padding-inline-start` | Space before the icon                  |
+{/* @todo Replace the Description column with the `@cssproperty` JSDoc descriptions from `<swc-alert-banner>`'s CEM entry once they are added in a follow-up PR. */}
+
+| Custom property                       | Description                    |
+| ------------------------------------- | ------------------------------ |
+| `--swc-alert-banner-background-color` | Background color of the banner |
+| `--swc-alert-banner-line-height`      | Message line height            |
 
 <div
   style={{

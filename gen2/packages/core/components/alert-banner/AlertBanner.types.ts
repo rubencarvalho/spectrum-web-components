@@ -10,6 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
+/**
+ * The valid variants of the alert banner.
+ */
 export const ALERT_BANNER_VALID_VARIANTS = [
   'neutral',
   'info',

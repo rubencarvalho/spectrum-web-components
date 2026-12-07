@@ -37,35 +37,25 @@ export default meta;
 
 // Helpers
 
-// --swc-alert-banner-icon-size and --swc-alert-banner-gap only resolve on a
-// variant with an icon. --swc-alert-banner-line-height is tested with wrapping
-// text so the multi-line spacing shows.
+// --swc-alert-banner-line-height is tested with wrapping text so the
+// multi-line spacing shows.
 type AlertBannerPropertyCase =
   CustomPropertyCase<`--swc-alert-banner-${string}`> & {
-    icon?: boolean;
     wrap?: boolean;
   };
 
 const ALERT_BANNER_PROPERTY_CASES: readonly AlertBannerPropertyCase[] = [
   { property: '--swc-alert-banner-background-color', value: 'magenta' },
-  { property: '--swc-alert-banner-color', value: 'yellow' },
-  { property: '--swc-alert-banner-min-height', value: '120px' },
-  { property: '--swc-alert-banner-max-inline-size', value: '400px' },
-  { property: '--swc-alert-banner-font-size', value: '24px' },
   { property: '--swc-alert-banner-line-height', value: '3', wrap: true },
-  { property: '--swc-alert-banner-icon-size', value: '40px', icon: true },
-  { property: '--swc-alert-banner-gap', value: '48px', icon: true },
-  { property: '--swc-alert-banner-padding-inline-start', value: '64px' },
 ];
 
 const renderPropertyCase = (
-  { icon, wrap }: AlertBannerPropertyCase,
+  { wrap }: AlertBannerPropertyCase,
   style?: string
 ) => html`
   <swc-alert-banner
     open
     dismissible
-    variant=${icon ? 'info' : 'neutral'}
     style="${wrap ? 'max-inline-size: 320px;' : ''}${style ?? ''}"
   >
     ${wrap

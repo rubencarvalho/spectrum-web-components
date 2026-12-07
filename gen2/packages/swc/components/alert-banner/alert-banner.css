@@ -11,7 +11,10 @@
  */
 
 :host {
+  box-sizing: border-box;
   display: none;
+  inline-size: 100%;
+  max-inline-size: token("alert-banner-width");
   block-size: fit-content;
 }
 
@@ -19,23 +22,30 @@
   display: block;
 }
 
+:host([variant="info"]) {
+  --swc-alert-banner-background-color: token("informative-background-color-default");
+}
+
+:host([variant="negative"]) {
+  --swc-alert-banner-background-color: token("negative-background-color-default");
+}
+
 * {
   box-sizing: border-box;
 }
 
 .swc-AlertBanner {
-  --_swc-alert-banner-background-color: token("neutral-subdued-background-color-default");
   --_swc-alert-banner-line-height: token("line-height-font-size-100");
   --_swc-alert-banner-edge-spacing: token("spacing-300");
 
   display: flex;
   justify-content: space-between;
-  max-inline-size: var(--swc-alert-banner-max-inline-size, token("alert-banner-width"));
-  min-block-size: var(--swc-alert-banner-min-height, token("alert-banner-minimum-height"));
-  font-size: var(--swc-alert-banner-font-size, token("font-size-100"));
+  inline-size: 100%;
+  min-block-size: token("alert-banner-minimum-height");
+  font-size: token("font-size-100");
   line-height: var(--swc-alert-banner-line-height, var(--_swc-alert-banner-line-height));
-  color: var(--swc-alert-banner-color, token("static-white-text-color"));
-  background-color: var(--swc-alert-banner-background-color, var(--_swc-alert-banner-background-color));
+  color: token("static-white-text-color");
+  background-color: var(--swc-alert-banner-background-color, token("neutral-subdued-background-color-default"));
   border: 0 solid transparent;
 
   &:lang(ja),
@@ -45,49 +55,48 @@
   }
 }
 
-:host([variant="info"]) .swc-AlertBanner {
-  --_swc-alert-banner-background-color: token("informative-background-color-default");
-}
-
-:host([variant="negative"]) .swc-AlertBanner {
-  --_swc-alert-banner-background-color: token("negative-background-color-default");
-}
-
 .swc-AlertBanner-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   inline-size: 100%;
-  margin-inline-start: var(--swc-alert-banner-padding-inline-start, var(--_swc-alert-banner-edge-spacing));
+  min-inline-size: 0;
+  margin-inline-start: var(--_swc-alert-banner-edge-spacing);
 }
 
 .swc-AlertBanner-content {
   display: flex;
+  min-inline-size: 0;
 }
 
 .swc-AlertBanner-icon {
   display: grid;
   flex-shrink: 0;
   place-content: center;
-  inline-size: var(--swc-alert-banner-icon-size, token("workflow-icon-medium"));
-  block-size: var(--swc-alert-banner-icon-size, token("workflow-icon-medium"));
+  inline-size: token("workflow-icon-medium");
+  block-size: token("workflow-icon-medium");
   margin-block: token("spacing-200");
-  margin-inline-end: var(--swc-alert-banner-gap, token("spacing-200"));
+  margin-inline-end: token("spacing-200");
 }
 
 .swc-AlertBanner-text {
+  min-inline-size: 0;
   margin-block: token("spacing-200");
   margin-inline-end: var(--_swc-alert-banner-edge-spacing);
+  overflow-wrap: break-word;
 }
 
 ::slotted([slot="action"]) {
+  margin-block: token("spacing-100");
   margin-inline: auto var(--_swc-alert-banner-edge-spacing);
 }
 
+/* Top-aligned so the close button stays with the first line of wrapped text */
 .swc-AlertBanner-end {
   display: flex;
   align-items: center;
-  align-self: center;
+  align-self: flex-start;
+  margin-block-start: token("spacing-100");
   margin-inline: token("spacing-100");
 }
 
