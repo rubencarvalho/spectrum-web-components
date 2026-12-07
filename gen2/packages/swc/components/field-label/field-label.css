@@ -18,11 +18,13 @@
   --_swc-field-label-line-height: token("line-height-100");
 
   display: block;
+  block-size: fit-content;
   font-size: var(--_swc-field-label-font-size);
   font-weight: token("regular-font-weight");
   line-height: var(--_swc-field-label-line-height);
   color: var(--_swc-field-label-color);
   text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 :host([hidden]) {
@@ -57,10 +59,12 @@
 
 /* ── Side aligned ─────────────────────────────────── */
 
-:host([side-aligned]) {
+:host([side-aligned="start"]),
+:host([side-aligned="end"]) {
   display: inline-block;
   margin-inline-end: var(--_swc-field-label-side-gap);
   vertical-align: top;
+  text-wrap: wrap;
 }
 
 :host([side-aligned="end"]) {

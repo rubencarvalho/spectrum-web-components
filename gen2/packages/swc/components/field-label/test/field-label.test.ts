@@ -136,7 +136,12 @@ export const InvalidValuesTest: Story = {
       await withWarningSpy(async (warnCalls) => {
         label.sideAligned = 'middle' as FieldLabel['sideAligned'];
         await label.updateComplete;
-        expect(warnCalls.length, 'warns once').toBeGreaterThan(0);
+        expect(warnCalls.length, 'warns for a wrong value').toBeGreaterThan(0);
+      });
+      await withWarningSpy(async (warnCalls) => {
+        label.sideAligned = '' as FieldLabel['sideAligned'];
+        await label.updateComplete;
+        expect(warnCalls.length, 'warns for an empty value').toBeGreaterThan(0);
       });
     });
 
@@ -339,21 +344,21 @@ export const ClickFocusTest: Story = {
 
     await step('moves focus to the control on click', async () => {
       await userEvent.click(label);
-      expect(document.activeElement, 'input is focused').toBe(input);
+      await waitFor(() =>
+        expect(document.activeElement, 'input is focused').toBe(input)
+      );
     });
 
     await step('does not move focus when the click is prevented', async () => {
       input.blur();
-      // Capture on an ancestor so it runs before the label's own handler.
+      // An ancestor in the bubbling phase must be able to cancel the focus.
       canvasElement.addEventListener(
         'click',
         (event) => event.preventDefault(),
-        {
-          capture: true,
-          once: true,
-        }
+        { once: true }
       );
       await userEvent.click(label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
       expect(document.activeElement, 'focus stays put').not.toBe(input);
     });
   },
@@ -374,10 +379,12 @@ export const ClickFocusFieldTest: Story = {
 
     await step('moves focus into the field on click', async () => {
       await userEvent.click(label);
-      expect(
-        field.shadowRoot?.activeElement?.tagName,
-        'the field input is focused'
-      ).toBe('INPUT');
+      await waitFor(() =>
+        expect(
+          field.shadowRoot?.activeElement?.tagName,
+          'the field input is focused'
+        ).toBe('INPUT')
+      );
     });
   },
 };
@@ -413,6 +420,7 @@ export const DisabledTest: Story = {
 
     await step('does not move focus on click', async () => {
       await userEvent.click(label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
       expect(document.activeElement, 'input is not focused').not.toBe(input);
     });
 
@@ -420,7 +428,193 @@ export const DisabledTest: Story = {
       label.disabled = false;
       await label.updateComplete;
       await userEvent.click(label);
-      expect(document.activeElement, 'input is focused').toBe(input);
+      await waitFor(() =>
+        expect(document.activeElement, 'input is focused').toBe(input)
+      );
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Side aligned
+// ──────────────────────────────────────────────────────────────
+
+export const SideAlignedTest: Story = {
+  render: () => html`
+    <div>
+      <swc-field-label id="plain" for="plain-input">Plain</swc-field-label>
+      <input id="plain-input" type="text" />
+    </div>
+    <div>
+      <swc-field-label id="start" side-aligned="start" for="start-input">
+        Start
+      </swc-field-label>
+      <input id="start-input" type="text" />
+    </div>
+    <div>
+      <swc-field-label id="end" side-aligned="end" for="end-input">
+        End
+      </swc-field-label>
+      <input id="end-input" type="text" />
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const [plain, start, end] = await getComponents<FieldLabel>(
+      canvasElement,
+      'swc-field-label'
+    );
+
+    await step('lays out inline only when side aligned', async () => {
+      expect(getComputedStyle(plain).display, 'plain is block').toBe('block');
+      expect(getComputedStyle(start).display, 'start is inline').toBe(
+        'inline-block'
+      );
+      expect(getComputedStyle(end).display, 'end is inline').toBe(
+        'inline-block'
+      );
+      expect(
+        getComputedStyle(plain).marginInlineEnd,
+        'plain has no side gap'
+      ).toBe('0px');
+      expect(
+        getComputedStyle(start).marginInlineEnd,
+        'start has a side gap'
+      ).not.toBe('0px');
+    });
+
+    await step('aligns text to the end only for `end`', async () => {
+      expect(getComputedStyle(start).textAlign, 'start').toBe('start');
+      expect(getComputedStyle(end).textAlign, 'end').toBe('end');
+    });
+
+    await step('ignores a value that is not valid', async () => {
+      await withWarningSpy(async () => {
+        plain.sideAligned = '' as FieldLabel['sideAligned'];
+        await plain.updateComplete;
+      });
+      expect(getComputedStyle(plain).display, 'stays block').toBe('block');
+      plain.sideAligned = undefined;
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Association edge cases
+// ──────────────────────────────────────────────────────────────
+
+export const AssociationEdgeCasesTest: Story = {
+  render: () => html`
+    <div id="host">
+      <swc-field-label for="a">A</swc-field-label>
+      <swc-field-label for="a">Also A</swc-field-label>
+      <input id="a" type="text" />
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const [first, second] = await getComponents<FieldLabel>(
+      canvasElement,
+      'swc-field-label'
+    );
+    const input = getInput(canvasElement);
+
+    await step('gives each label a unique generated id', async () => {
+      await first.updateComplete;
+      await second.updateComplete;
+      expect(first.id, 'first id').toBeTruthy();
+      expect(second.id, 'second id').toBeTruthy();
+      expect(first.id, 'ids differ').not.toBe(second.id);
+      expect(input.getAttribute('aria-labelledby')?.split(' ').sort()).toEqual(
+        [first.id, second.id].sort()
+      );
+    });
+
+    await step('skips a generated id that is already taken', async () => {
+      const first = document.createElement('swc-field-label') as FieldLabel;
+      first.for = 'a';
+      canvasElement.append(first);
+      await first.updateComplete;
+      const counter = Number(first.id.replace('swc-field-label-', ''));
+      first.remove();
+      // The counter only grows, so the next generated id is `counter + 1`.
+      const taken = document.createElement('div');
+      taken.id = `swc-field-label-${counter + 1}`;
+      canvasElement.append(taken);
+      const probe = document.createElement('swc-field-label') as FieldLabel;
+      probe.for = 'a';
+      canvasElement.append(probe);
+      await probe.updateComplete;
+      expect(probe.id, 'generated id is free').not.toBe(taken.id);
+      expect(
+        canvasElement.querySelectorAll(`#${CSS.escape(probe.id)}`).length,
+        'generated id is unique'
+      ).toBe(1);
+      probe.remove();
+      taken.remove();
+    });
+
+    await step('keeps an id the consumer already wrote', async () => {
+      const mine = document.createElement('swc-field-label') as FieldLabel;
+      mine.id = 'mine';
+      input.setAttribute('aria-labelledby', `${first.id} ${second.id} mine`);
+      canvasElement.append(mine);
+      mine.for = 'a';
+      await mine.updateComplete;
+      mine.remove();
+      await waitFor(() =>
+        expect(
+          input.getAttribute('aria-labelledby')?.split(' '),
+          'consumer token stays'
+        ).toContain('mine')
+      );
+    });
+
+    await step('removes the name when the label leaves', async () => {
+      first.remove();
+      second.remove();
+      await waitFor(() =>
+        expect(input.getAttribute('aria-labelledby') ?? '').not.toContain(
+          'swc-field-label-'
+        )
+      );
+    });
+  },
+};
+
+export const LateUpgradeTest: Story = {
+  render: () => html`
+    <div id="slot"></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tag = `swc-late-field-${Math.random().toString(36).slice(2, 8)}`;
+    const host = canvasElement.querySelector('#slot') as HTMLElement;
+    host.innerHTML = `
+      <swc-field-label id="late-label" for="late-field">Late</swc-field-label>
+      <${tag} id="late-field"></${tag}>
+    `;
+    const label = host.querySelector('swc-field-label') as FieldLabel;
+    const field = host.querySelector(tag) as HTMLElement & {
+      accessibleLabelledby?: string;
+    };
+
+    await step('names the element through the attribute first', async () => {
+      await label.updateComplete;
+      expect(field.getAttribute('aria-labelledby')).toBe('late-label');
+    });
+
+    await step('switches to the property after the upgrade', async () => {
+      customElements.define(
+        tag,
+        class extends HTMLElement {
+          accessibleLabelledby: string | undefined = undefined;
+        }
+      );
+      await waitFor(() =>
+        expect(field.accessibleLabelledby, 'property is set').toBe('late-label')
+      );
+      expect(
+        field.hasAttribute('aria-labelledby'),
+        'attribute is removed'
+      ).toBe(false);
     });
   },
 };

@@ -142,6 +142,7 @@ export const SideAligned: Story = {
             ${template({
               ...args,
               'side-aligned': sideAligned,
+              for: `side-aligned-${sideAligned}`,
               'default-slot': SIDE_ALIGNED_LABELS[sideAligned],
             })}
           </div>
@@ -175,7 +176,15 @@ export const Disabled: Story = {
   args: {
     disabled: true,
   },
-  parameters: { flexLayout: 'column-stretch' },
+  parameters: {
+    flexLayout: 'column-stretch',
+    a11y: {
+      // WCAG 1.4.3 exempts text of inactive components. axe only applies that
+      // exemption to native disabled controls and `aria-disabled`, not to a
+      // label that is disabled by attribute.
+      exclude: { 'color-contrast': ['swc-field-label'] },
+    },
+  },
   tags: ['states'],
 };
 

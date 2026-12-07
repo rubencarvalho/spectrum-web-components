@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { CSSResultArray, html, TemplateResult } from 'lit';
+import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 
 import { FieldLabelBase } from '@adobe/spectrum-wc-core/components/field-label';
 
@@ -52,23 +52,11 @@ export class FieldLabel extends FieldLabelBase {
   }
 
   protected override render(): TemplateResult {
-    // The word joiner keeps the indicator on the same line as the last word.
-    // The icon is decorative; the visually hidden text names the state for
-    // assistive technology, which reads it as part of the label's name.
-    return html`
-      <slot></slot>
-      ${this.required
-        ? html`
-            &#8288;
-            <span class="swc-FieldLabel-requiredIndicator" aria-hidden="true">
-              <swc-ui-icon
-                icon="asterisk"
-                size=${this.resolvedSize}
-              ></swc-ui-icon>
-            </span>
-            <span class="swc-VisuallyHidden">${REQUIRED_TEXT}</span>
-          `
-        : ''}
-    `;
+    // No whitespace sits between the slot, the word joiner, and the indicator.
+    // The joiner keeps the indicator on the same line as the last word, and the
+    // gap comes from CSS. The icon is decorative; the visually hidden text
+    // names the state for assistive technology, as part of the label's name.
+    // prettier-ignore
+    return html`<slot></slot>${this.required ? html`<span aria-hidden="true">&#8288;</span><span class="swc-FieldLabel-requiredIndicator" aria-hidden="true"><swc-ui-icon icon="asterisk" size=${this.resolvedSize}></swc-ui-icon></span><span class="swc-VisuallyHidden"> ${REQUIRED_TEXT}</span>` : nothing}`;
   }
 }

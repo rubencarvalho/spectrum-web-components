@@ -54,6 +54,8 @@ interface AccessibleLabelledbyTarget extends HTMLElement {
   accessibleLabelledby?: string;
 }
 
+type UpdatableElement = { requestUpdate(): void };
+
 /**
  * A field label is the visible text label for a form control. It names the
  * control that `for` points at and forwards a click on the label as focus.
@@ -111,7 +113,12 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
 
   private _target: HTMLElement | null = null;
   private _namedId: string | null = null;
+  private _namedViaProperty = false;
+  // True only when this label inserted its id, so cleanup never strips an id
+  // that the consumer wrote into the list.
+  private _addedToken = false;
   private _observer: MutationObserver | null = null;
+  private _awaitedDefinition: string | null = null;
 
   public override connectedCallback(): void {
     super.connectedCallback();
@@ -131,7 +138,7 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changes: PropertyValues): void {
-    if (this.sideAligned) {
+    if (this.sideAligned !== undefined && this.sideAligned !== null) {
       validateEnum(this, {
         prop: 'side-aligned',
         value: this.sideAligned,
@@ -166,6 +173,7 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
     this._observer?.disconnect();
     this._observer = null;
     if (this.for && this.isConnected) {
+      this._ensureId();
       this._observer = new MutationObserver(() => this._syncTarget());
       this._observer.observe(this.getRootNode(), {
         childList: true,
@@ -177,48 +185,85 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
     this._syncTarget();
   }
 
-  private _syncTarget(): void {
-    const target = this._resolveTarget();
-    if (target && !this.id) {
-      this.id = `swc-field-label-${++idCounter}`;
+  private _ensureId(): void {
+    if (this.id) {
+      return;
     }
-    if (target === this._target && this._namedId === (target && this.id)) {
+    const root = this.getRootNode() as Document | ShadowRoot;
+    let candidate: string;
+    do {
+      candidate = `swc-field-label-${++idCounter}`;
+    } while (root.getElementById?.(candidate));
+    this.id = candidate;
+  }
+
+  private _syncTarget(): void {
+    // A label that is out of the document must not name anything.
+    const target = this.isConnected ? this._resolveTarget() : null;
+    const name = target?.localName ?? '';
+    if (
+      target &&
+      name.includes('-') &&
+      !customElements.get(name) &&
+      this._awaitedDefinition !== name
+    ) {
+      // Which naming channel applies depends on the upgraded class.
+      this._awaitedDefinition = name;
+      void customElements.whenDefined(name).then(() => {
+        this._awaitedDefinition = null;
+        this._syncTarget();
+      });
+    }
+    const viaProperty = !!target && 'accessibleLabelledby' in target;
+    if (
+      target === this._target &&
+      this._namedId === (target && this.id) &&
+      this._namedViaProperty === viaProperty
+    ) {
       return;
     }
     this._unnameTarget();
     if (target) {
-      this._nameTarget(target);
+      this._nameTarget(target, viaProperty);
     }
   }
 
-  private _nameTarget(target: HTMLElement): void {
+  private _nameTarget(target: HTMLElement, viaProperty: boolean): void {
     const labelId = this.id;
     const field = target as AccessibleLabelledbyTarget;
-    if ('accessibleLabelledby' in field) {
-      field.accessibleLabelledby = addToken(
-        field.accessibleLabelledby,
-        labelId
-      );
+    if (viaProperty) {
+      const current = field.accessibleLabelledby;
+      const next = addToken(current, labelId);
+      this._addedToken = next !== (current ?? '');
+      field.accessibleLabelledby = next;
+      // The id may already be listed while the label was not in the tree yet.
+      // An unchanged value does not re-render the field, so ask it to resolve.
+      (field as Partial<UpdatableElement>).requestUpdate?.();
     } else {
-      target.setAttribute(
-        'aria-labelledby',
-        addToken(target.getAttribute('aria-labelledby'), labelId)
-      );
+      const current = target.getAttribute('aria-labelledby');
+      const next = addToken(current, labelId);
+      this._addedToken = next !== (current ?? '');
+      target.setAttribute('aria-labelledby', next);
     }
     this._target = target;
     this._namedId = labelId;
+    this._namedViaProperty = viaProperty;
   }
 
   private _unnameTarget(): void {
     const target = this._target;
     const labelId = this._namedId;
+    const viaProperty = this._namedViaProperty;
+    const added = this._addedToken;
     this._target = null;
     this._namedId = null;
-    if (!target || !labelId) {
+    this._namedViaProperty = false;
+    this._addedToken = false;
+    if (!target || !labelId || !added) {
       return;
     }
     const field = target as AccessibleLabelledbyTarget;
-    if ('accessibleLabelledby' in field) {
+    if (viaProperty) {
       field.accessibleLabelledby =
         removeToken(field.accessibleLabelledby, labelId) || undefined;
       return;
@@ -232,9 +277,13 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   }
 
   private readonly _handleClick = (event: MouseEvent): void => {
-    if (this.disabled || event.defaultPrevented) {
-      return;
-    }
-    this._resolveTarget()?.focus();
+    // Focus waits until the event has finished, so a listener on an ancestor
+    // can still cancel it with `preventDefault()`, as it can for a native label.
+    setTimeout(() => {
+      if (this.disabled || event.defaultPrevented) {
+        return;
+      }
+      this._resolveTarget()?.focus();
+    });
   };
 }

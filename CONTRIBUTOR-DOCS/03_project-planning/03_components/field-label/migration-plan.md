@@ -246,6 +246,8 @@ Following the `swc-component-families` skill, Form fields family. Read first: `s
 | Q5 | Defer `static-color` (A1).                                                                                                       | Must confirm    |
 | D1 | No reuse of `form-fields.css`. A shared fragment is not needed with one consumer.                                                | Settled (rung 1) |
 | D2 | No shared controller for target association yet.                                                                                  | Settled (rung 4) |
+| R1 | Review round 1 fixes: the label waits for a not-yet-defined field, removes only the id it added, picks a generated id that is free in the root, ignores a disconnected label, and moves focus after the click event so an ancestor can cancel it. The word joiner sits in its own `aria-hidden` span, so the name is exactly `Label (required)`. | Settled |
+| R2 | Not done: reuse of `renderFieldLabel`, because it renders an in-shadow `<label>` and a named slot for a field that owns its label. One shared `MutationObserver` per root is deferred until a second consumer needs it. | Deferred |
 
 ---
 
