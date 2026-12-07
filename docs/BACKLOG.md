@@ -83,6 +83,15 @@ Complete phases 1–8 reusing `close-button`, `dismissible-stack`, and live-regi
 ### B-19 Migrate `action-bar` to gen2 · @s2-builder
 Complete phases 1–8 composing `action-group`, `close-button`, selection count slot, and `emphasized`/`sticky`/`fixed` variants. Family: Actions (read `action-group`, `close-button`). Call `update_task_phase` for each phase.
 
+### B-36 Keystone broker: build each shared primitive once, before parallel builders fork it · @chief-of-staff
+- **Problem:** 35 migrations remain, and the planner runs up to 3 builders in parallel. Many remaining components need shared code that does not exist in `gen2/packages/core` yet: focus trap and restore (modal, tray, dialog, alert-dialog, coachmark), typeahead and `aria-activedescendant` (picker, combobox, action-menu), a `SelectionController` (tags, table, swatch, action-bar), and a field-status helper (checkbox, switch, help-text, field-group). Parallel builders will each write a private copy. Tooltip already did this with trigger resolution (`Tooltip.base.ts:294`).
+- **Outcome:** each missing primitive is built once in core, before its consumers start, and is tested against the contracts of its first 2 consumers. Builders reuse it instead of copying it.
+- **Step 1 (read-only analysis, new files only):** add `scripts/keystone-map.js`. It reads the `B-NN` items in `docs/BACKLOG.md`, every `migration-plan.md` and `component-accessibility-specification.md` under `CONTRIBUTOR-DOCS/03_project-planning/03_components/`, and the controllers that exist in `gen2/packages/core/controllers/`. It finds needed primitives from a checked-in keyword table (for example "focus trap", "typeahead", "aria-activedescendant", "roving tabindex", "selection"). It writes `keystone-map.json` and a Markdown table: primitive, consumers (`B-NN`), the first wave that needs it, whether it already exists in core, and the recommended keystone order.
+- **Step 2:** when 2 or more unstarted consumers need a missing primitive, the planner starts one keystone task first (@s2-builder). Its acceptance tests come from both consumers' a11y specs, and the consumer tasks wait for it.
+- **Step 3:** an API council. The 2 consumer builders review the keystone API in the task channel thread before merge. Collision radar flags any new private copy of a listed primitive outside core.
+- **Acceptance (Step 1):** `node --test` covers the parser and the keyword table. The output lists focus trap with at least 4 Wave 3 consumers and typeahead with picker, combobox, and action-menu. Output is the same on every run. Only new files change.
+- **Metric:** private duplicate implementations of a listed primitive at merge (target 0). Median lead time per wave, before and after.
+
 ## P1: Wave 3 — Overlays, Menus & Dialogs
 
 ### B-20 Migrate `underlay` to gen2 · @s2-builder
