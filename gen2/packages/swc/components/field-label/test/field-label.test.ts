@@ -386,6 +386,42 @@ export const ClickFocusTest: Story = {
         inner.remove();
       }
     );
+
+    await step(
+      'leaves focus on a clicked control in a slotted shadow root',
+      async () => {
+        const host = document.createElement('div');
+        const button = document.createElement('button');
+        button.textContent = 'Info';
+        host.attachShadow({ mode: 'open' }).append(button);
+        label.append(host);
+        await userEvent.click(button);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(
+          host.shadowRoot?.activeElement,
+          'shadow button keeps focus'
+        ).toBe(button);
+        host.remove();
+      }
+    );
+
+    await step(
+      'leaves focus alone when an ancestor moves it inside one shadow root',
+      async () => {
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = `<swc-field-label for="a">A</swc-field-label><input id="a" /><input id="b" />`;
+        canvasElement.append(host);
+        const shadowLabel = root.querySelector('swc-field-label') as FieldLabel;
+        const second = root.querySelector('#b') as HTMLInputElement;
+        await shadowLabel.updateComplete;
+        root.addEventListener('click', () => second.focus(), { once: true });
+        await userEvent.click(shadowLabel);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(root.activeElement, 'ancestor choice wins').toBe(second);
+        host.remove();
+      }
+    );
   },
 };
 
