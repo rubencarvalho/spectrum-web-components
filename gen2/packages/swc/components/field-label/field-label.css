@@ -28,10 +28,6 @@
   overflow-wrap: break-word;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 :host(:lang(ja)),
 :host(:lang(ko)),
 :host(:lang(zh)) {
@@ -70,6 +66,11 @@
 
 :host([side-aligned="end"]) {
   text-align: end;
+}
+
+/* Declared after the side-aligned rules so `hidden` wins at equal specificity. */
+:host([hidden]) {
+  display: none;
 }
 
 /* ── Required indicator ───────────────────────────── */

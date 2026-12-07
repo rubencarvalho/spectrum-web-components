@@ -221,6 +221,17 @@ export const ForFieldComponent: Story = {
 };
 ForFieldComponent.storyName = 'For a field component';
 
+export const InFieldLabelSlot: Story = {
+  render: () => html`
+    <swc-text-field id="slotted-text-field">
+      <swc-field-label slot="label" required>Full name</swc-field-label>
+    </swc-text-field>
+  `,
+  parameters: { flexLayout: 'column-stretch' },
+  tags: ['behaviors'],
+};
+InFieldLabelSlot.storyName = 'In a field label slot';
+
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────

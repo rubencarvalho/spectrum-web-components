@@ -34,6 +34,7 @@ import meta, {
   Disabled,
   ForFieldComponent,
   ForNativeControl,
+  InFieldLabelSlot,
   Overview,
   Required,
 } from '../stories/field-label.stories.js';
@@ -387,6 +388,38 @@ export const ClickFocusTest: Story = {
       }
     );
 
+    await step('focuses the control that was pointed at on click', async () => {
+      input.blur();
+      const other = document.createElement('input');
+      other.id = 'other-input';
+      canvasElement.append(other);
+      canvasElement.addEventListener('click', () => (label.for = other.id), {
+        once: true,
+      });
+      await userEvent.click(label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.activeElement, 'original target is not focused').not.toBe(
+        other
+      );
+      expect(document.activeElement, 'retargeted control stays put').not.toBe(
+        input
+      );
+      label.for = input.id;
+      other.remove();
+    });
+
+    await step('ignores a listener that enables the label', async () => {
+      input.blur();
+      label.disabled = true;
+      canvasElement.addEventListener('click', () => (label.disabled = false), {
+        once: true,
+      });
+      await userEvent.click(label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.activeElement, 'disabled at click time').not.toBe(input);
+      label.disabled = false;
+    });
+
     await step(
       'leaves focus on a clicked control in a slotted shadow root',
       async () => {
@@ -422,6 +455,31 @@ export const ClickFocusTest: Story = {
         host.remove();
       }
     );
+  },
+};
+
+export const InFieldLabelSlotTest: Story = {
+  ...InFieldLabelSlot,
+  play: async ({ canvasElement, step }) => {
+    ensureDocumentHasFocus(canvasElement);
+    const label = await getComponent<FieldLabel>(
+      canvasElement,
+      'swc-field-label'
+    );
+    const field = await getComponent<TextField>(
+      canvasElement,
+      'swc-text-field'
+    );
+
+    await step('moves focus into the field on click', async () => {
+      await userEvent.click(label);
+      await waitFor(() =>
+        expect(
+          field.shadowRoot?.activeElement?.tagName,
+          'the field input is focused'
+        ).toBe('INPUT')
+      );
+    });
   },
 };
 
@@ -556,6 +614,12 @@ export const SideAlignedTest: Story = {
       expect(getComputedStyle(plain).display, 'stays block').toBe('block');
       plain.sideAligned = undefined;
     });
+
+    await step('stays hidden when side aligned', async () => {
+      start.hidden = true;
+      expect(getComputedStyle(start).display, 'hidden wins').toBe('none');
+      start.hidden = false;
+    });
   },
 };
 
@@ -664,6 +728,34 @@ export const AssociationEdgeCasesTest: Story = {
         expect(input.getAttribute('aria-labelledby') ?? '').not.toContain(
           'swc-field-label-'
         )
+      );
+    });
+  },
+};
+
+export const ElementReferencesTest: Story = {
+  render: () => html`
+    <span id="part">Part</span>
+    <input id="el" type="text" />
+  `,
+  play: async ({ canvasElement, step }) => {
+    const part = canvasElement.querySelector('#part') as HTMLElement;
+    const input = getInput(canvasElement);
+
+    await step('keeps element references the control already has', async () => {
+      input.ariaLabelledByElements = [part];
+      const label = document.createElement('swc-field-label') as FieldLabel;
+      label.for = 'el';
+      label.textContent = 'Name';
+      canvasElement.append(label);
+      await label.updateComplete;
+      expect(input.ariaLabelledByElements, 'both names').toEqual([part, label]);
+
+      label.remove();
+      await waitFor(() =>
+        expect(input.ariaLabelledByElements, 'only the label leaves').toEqual([
+          part,
+        ])
       );
     });
   },

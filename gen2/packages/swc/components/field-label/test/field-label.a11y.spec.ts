@@ -82,6 +82,27 @@ test.describe('Field label - ARIA Snapshots', () => {
       .toBe(REQUIRED_NAME);
   });
 
+  test('a label in the field label slot names the field', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'needs the Chromium CDP session');
+    await gotoStory(
+      page,
+      'components-field-label--in-field-label-slot',
+      'swc-text-field'
+    );
+    const session = await page.context().newCDPSession(page);
+
+    await expect
+      .poll(async () => {
+        const { nodes } = await session.send('Accessibility.getFullAXTree');
+        return nodes.find((node) => node.role?.value === 'textbox')?.name
+          ?.value;
+      })
+      .toBe(REQUIRED_NAME);
+  });
+
   test('the decorative asterisk is not exposed', async ({ page }) => {
     await gotoStory(
       page,

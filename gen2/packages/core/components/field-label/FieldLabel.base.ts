@@ -67,6 +67,13 @@ interface AccessibleLabelledbyTarget extends HTMLElement {
 
 type UpdatableElement = { requestUpdate(): void };
 
+/** A control that holds element references instead of an id list. */
+interface ElementReferenceTarget extends HTMLElement {
+  ariaLabelledByElements: readonly Element[] | null;
+}
+
+type NamingChannel = 'property' | 'elements' | 'attribute';
+
 /**
  * A field label is the visible text label for a form control. It names the
  * control that `for` points at and forwards a click on the label as focus.
@@ -124,7 +131,7 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
 
   private _target: HTMLElement | null = null;
   private _namedId: string | null = null;
-  private _namedViaProperty = false;
+  private _namedChannel: NamingChannel | null = null;
   // True only when this label inserted its id, so cleanup never strips an id
   // that the consumer wrote into the list.
   private _addedToken = false;
@@ -243,30 +250,61 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
         }
       });
     }
-    const viaProperty = !!target && 'accessibleLabelledby' in target;
+    const channel = this._channelFor(target);
     if (
       target === this._target &&
       this._namedId === (target && this.id) &&
-      this._namedViaProperty === viaProperty
+      this._namedChannel === channel
     ) {
       return;
     }
     this._unnameTarget();
-    if (target) {
-      this._nameTarget(target, viaProperty);
+    if (target && channel) {
+      this._nameTarget(target, channel);
     }
   }
 
-  private _nameTarget(target: HTMLElement, viaProperty: boolean): void {
+  /**
+   * Picks how to name a target. A gen2 field takes `accessibleLabelledby`. A
+   * control that holds element references (`ariaLabelledByElements`, with no
+   * `aria-labelledby` attribute) keeps them, because writing the attribute
+   * would clear them. Any other control takes the `aria-labelledby` attribute.
+   */
+  private _channelFor(target: HTMLElement | null): NamingChannel | null {
+    if (!target) {
+      return null;
+    }
+    if ('accessibleLabelledby' in target) {
+      return 'property';
+    }
+    const references = (target as ElementReferenceTarget)
+      .ariaLabelledByElements;
+    if (references?.length && !target.getAttribute('aria-labelledby')) {
+      return 'elements';
+    }
+    return 'attribute';
+  }
+
+  private _nameTarget(target: HTMLElement, channel: NamingChannel): void {
     const labelId = this.id;
     const field = target as AccessibleLabelledbyTarget;
-    if (viaProperty) {
+    if (channel === 'property') {
       const current = field.accessibleLabelledby;
       this._addedToken = !hasToken(current, labelId);
       field.accessibleLabelledby = addToken(current, labelId);
       // The id may already be listed while the label was not in the tree yet.
       // An unchanged value does not re-render the field, so ask it to resolve.
       (field as Partial<UpdatableElement>).requestUpdate?.();
+    } else if (channel === 'elements') {
+      const references = (target as ElementReferenceTarget)
+        .ariaLabelledByElements as readonly Element[];
+      this._addedToken = !references.includes(this);
+      if (this._addedToken) {
+        (target as ElementReferenceTarget).ariaLabelledByElements = [
+          ...references,
+          this,
+        ];
+      }
     } else {
       const current = target.getAttribute('aria-labelledby');
       this._addedToken = !hasToken(current, labelId);
@@ -274,25 +312,33 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
     }
     this._target = target;
     this._namedId = labelId;
-    this._namedViaProperty = viaProperty;
+    this._namedChannel = channel;
   }
 
   private _unnameTarget(): void {
     const target = this._target;
     const labelId = this._namedId;
-    const viaProperty = this._namedViaProperty;
+    const channel = this._namedChannel;
     const added = this._addedToken;
     this._target = null;
     this._namedId = null;
-    this._namedViaProperty = false;
+    this._namedChannel = null;
     this._addedToken = false;
     if (!target || !labelId || !added) {
       return;
     }
     const field = target as AccessibleLabelledbyTarget;
-    if (viaProperty) {
+    if (channel === 'property') {
       field.accessibleLabelledby =
         removeToken(field.accessibleLabelledby, labelId) || undefined;
+      return;
+    }
+    if (channel === 'elements') {
+      const remaining = (
+        (target as ElementReferenceTarget).ariaLabelledByElements ?? []
+      ).filter((element) => element !== this);
+      (target as ElementReferenceTarget).ariaLabelledByElements =
+        remaining.length ? remaining : null;
       return;
     }
     const next = removeToken(target.getAttribute('aria-labelledby'), labelId);
@@ -315,17 +361,25 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
         (node) => node instanceof Element && node.matches(INTERACTIVE_SELECTOR)
       );
     const activeBefore = getActiveElement(this.ownerDocument);
+    // The target is fixed at click time, so a listener that retargets or
+    // enables the label cannot redirect or allow this click.
+    const target = this.disabled ? null : this._resolveTarget();
+    if (!target) {
+      return;
+    }
     setTimeout(() => {
       if (
+        !this.isConnected ||
         this.disabled ||
         event.defaultPrevented ||
         clickedInteractive ||
+        this._resolveTarget() !== target ||
         // A listener that moved focus on its own has the final say.
         getActiveElement(this.ownerDocument) !== activeBefore
       ) {
         return;
       }
-      this._resolveTarget()?.focus();
+      target.focus();
     });
   };
 }
