@@ -114,6 +114,16 @@ export const InvalidVariantWarningTest: Story = {
       'swc-alert-banner'
     );
 
+    await step('does not warn for valid variants', () =>
+      withWarningSpy(async (warnCalls) => {
+        for (const variant of ['neutral', 'info', 'negative', '']) {
+          banner.variant = variant as AlertBanner['variant'];
+          await banner.updateComplete;
+        }
+        expect(warnCalls.length, 'no warning is emitted').toBe(0);
+      })
+    );
+
     await step('warns and renders neutral for an invalid variant', () =>
       withWarningSpy(async (warnCalls) => {
         banner.variant = 'not-a-variant' as unknown as AlertBanner['variant'];
