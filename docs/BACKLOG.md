@@ -103,6 +103,15 @@ Complete phases 1–8 composing `action-group`, `close-button`, selection count 
 - **Step 3:** run the tool on the 1st-gen Storybook templates to generate the before and after snippets in each guide, and publish `migration-map.json` for the Generation twin bet and for consumers' own tools.
 - **Metric:** the share of guide rows that the tool applies automatically (target 70% or more across the 31 guides), and the number of rows that still need manual work.
 
+### B-38 Generation twin: differential fuzzing of sp-* vs swc-* with the migration guide as oracle · @qa-engineer
+- **Idea:** drive the 1st-gen `sp-x` and the gen2 `swc-x` with the same seeded sequence of keys, pointer clicks, and attribute changes. After each step, record the ARIA snapshot, the focused element, the events fired, and the form value, then compare the two. A divergence passes only if a row in `migration-guide.mdx` or the component accessibility specification explains it. Any other divergence is reported as unexplained. The migration guide becomes an executable oracle. No other tool tests behavior across component generations this way.
+- **Evidence:** Playwright already runs a 1st-gen project (`yarn test:a11y:1st`) and a gen2 project (`playwright.a11y.gen2.config.ts`). 31 gen2 a11y specs already use ARIA snapshots (145 assertions). The harness is mostly there; nothing compares the two generations.
+- **Step 1 (new files only, not in default CI):** add a `gen2/test/twin/` harness with a hand-written tag and attribute map for `button`, `close-button`, and `tabs`. It runs seeded sequences of 50 steps and writes a JSON report and a Markdown summary that groups divergences by kind (role, name, state, focus, event, value). Each component gets an allowlist file in which every entry cites the guide or spec row that explains it. `--seed <n>` replays one run exactly.
+- **Acceptance:** the same seed gives the same report. An injected regression in a fixture (remove `aria-selected` from a tab) is reported as unexplained. The 3 components run in less than 2 minutes. Lint and type check pass.
+- **Step 2:** use `migration-map.json` from B-37 (swc-migrate) instead of the hand-written map, and run the twin in the `review` phase of every migration. The builder must fix each unexplained divergence or document it in the guide.
+- **Step 3:** shrink each failing sequence to the smallest repro, and emit it as a Storybook play function in the component's test folder.
+- **Metric:** unexplained divergences per migration at merge (target 0). 1st-gen consumer bug reports about behavior changes after each release.
+
 ## P1: Wave 3 — Overlays, Menus & Dialogs
 
 ### B-20 Migrate `underlay` to gen2 · @s2-builder
