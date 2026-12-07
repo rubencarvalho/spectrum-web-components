@@ -1,0 +1,79 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as ClearButtonStories from './stories/clear-button.stories';
+
+<Meta of={ClearButtonStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A clear button consists of:
+
+- **Button**: native `<button type="button">` with delegated focus; handles pointer and keyboard activation
+- **Icon**: cross icon (`aria-hidden="true"`); size follows the `size` attribute
+
+<Canvas of={ClearButtonStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+Clear buttons come in four sizes to fit various contexts:
+
+- Small (`s`)
+- Medium (`m`)
+- Large (`l`)
+- Extra large (`xl`)
+
+<Canvas of={ClearButtonStories.Sizes} />
+
+### Static colors
+
+Use `static-color` when the clear button needs to sit on top of a photo or colored background. It pins the icon color regardless of the active color theme:
+
+- **`white`**: use on dark color or image backgrounds. The icon and the hover and pressed backgrounds use translucent white tokens.
+
+<Canvas of={ClearButtonStories.StaticColors} />
+
+## States
+
+Clear buttons support enabled and disabled states. Hover, active, and keyboard focus styles apply only when the control is not disabled. State backgrounds are transparent, so the icon color is what changes.
+
+<Canvas of={ClearButtonStories.States} />
+
+## Accessibility
+
+### Features
+
+The `<swc-clear-button>` element implements several accessibility features:
+
+#### Keyboard navigation
+
+- <kbd>Tab</kbd>: moves focus to the inner button via delegated focus
+- <kbd>Enter</kbd> or <kbd>Space</kbd>: activates the clear action
+- **Focus indicator**: visible `:focus-visible` ring on keyboard focus
+
+#### ARIA implementation
+
+1. **Native button**: renders a real `<button type="button">` inside the shadow root
+2. **Accessible name**: provided via `accessible-label` and forwarded as `aria-label` on the inner button
+3. **Decorative icon**: cross icon is marked `aria-hidden="true"` so screen readers announce the button name only
+4. **Disabled state**: `disabled` removes activation and applies disabled visuals on the inner button
+
+#### Visual accessibility
+
+- Hit target size scales with the `size` attribute
+- The static white color keeps contrast on dark backgrounds
+- In forced colors mode, hover uses the system highlight color and disabled uses the system gray text color
+
+### Best practices
+
+- Always provide a descriptive accessible name via `accessible-label` that says what is cleared: for example, "Clear search" or "Clear selection", not a dismiss verb
+- Use `static-color="white"` when the default neutral icon lacks contrast on the background
+- Test keyboard focus order when placing clear buttons next to fields or tags
+
+<Canvas of={ClearButtonStories.Accessibility} />
+
+<DocsFooter />

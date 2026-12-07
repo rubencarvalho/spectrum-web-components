@@ -58,6 +58,8 @@
     - [Checkbox migration roadmap](checkbox/rendering-and-styling-migration-analysis.md)
 - Checkbox Group
     - [Checkbox group component accessibility specification](checkbox-group/component-accessibility-specification.md)
+- Clear Button
+    - [Clear button migration plan](clear-button/migration-plan.md)
 - Close Button
     - [Close button component accessibility specification](close-button/component-accessibility-specification.md)
     - [Close button migration plan](close-button/migration-plan.md)
