@@ -326,7 +326,7 @@ No new shared primitive is added.
 ### Review
 
 - [x] `yarn lint`, `yarn lint:css`, and Prettier pass
-- [x] Status table in workstream doc updated
+- [ ] Status table in workstream doc updated, after Q1 and the plan review are recorded
 - [ ] PR created with description referencing the Epic (Q4)
 - [ ] Peer engineer sign-off
 
