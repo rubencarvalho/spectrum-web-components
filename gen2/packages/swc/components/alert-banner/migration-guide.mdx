@@ -1,0 +1,168 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Alert banner/Migration guide" />
+
+# Alert banner migration guide
+
+Replace `<sp-alert-banner>` with `<swc-alert-banner>`, listen for the renamed dismiss event, and update the action button and styling overrides.
+
+## Installation
+
+```bash
+# Remove
+yarn remove @spectrum-web-components/alert-banner
+
+# Add
+yarn add @adobe/spectrum-wc
+```
+
+Update your import:
+
+```js
+// Before
+import '@spectrum-web-components/alert-banner/sp-alert-banner.js';
+
+// After
+import '@adobe/spectrum-wc/components/alert-banner/swc-alert-banner.js';
+```
+
+> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath registers and loads only that component's bundle.
+
+## What changed
+
+### Renamed
+
+| Area             | Spectrum 1 (`sp-alert-banner`)                             | Spectrum 2 (`swc-alert-banner`)                                  |
+| ---------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| Tag              | `sp-alert-banner`                                          | `swc-alert-banner`                                               |
+| Import path      | `@spectrum-web-components/alert-banner/sp-alert-banner.js` | `@adobe/spectrum-wc/components/alert-banner/swc-alert-banner.js` |
+| Dismiss event    | `close`                                                    | `swc-close`                                                      |
+| Action button    | `<sp-button slot="action">`                                | `<swc-button slot="action">`                                     |
+| CSS custom props | `--mod-alert-banner-*`                                     | `--swc-alert-banner-*` (see [Styling](#styling))                 |
+
+### Removed in Spectrum 2
+
+| Removed                           | Replacement                                                  |
+| --------------------------------- | ------------------------------------------------------------ |
+| `close` event                     | `swc-close` event                                            |
+| `--mod-alert-banner-*` overrides  | `--swc-alert-banner-*` equivalents (see [Styling](#styling)) |
+| Divider before the dismiss button | None. The Spectrum 2 design has no divider.                  |
+
+The `open`, `dismissible`, and `variant` attributes, the default and `action` slots, and the `close()` method keep their names and values.
+
+## Update your code
+
+### 1. Rename the tag and the action button
+
+```html
+<!-- Before -->
+<sp-alert-banner open dismissible variant="negative">
+  Your session expired. Sign in again to continue.
+  <sp-button
+    slot="action"
+    static-color="white"
+    variant="secondary"
+    treatment="outline"
+  >
+    Sign in
+  </sp-button>
+</sp-alert-banner>
+
+<!-- After -->
+<swc-alert-banner open dismissible variant="negative">
+  Your session expired. Sign in again to continue.
+  <swc-button
+    slot="action"
+    static-color="white"
+    variant="secondary"
+    fill-style="outline"
+  >
+    Sign in
+  </swc-button>
+</swc-alert-banner>
+```
+
+See the [Button migration guide](?path=/docs/button-migration-guide--docs) for the other button changes.
+
+### 2. Listen for `swc-close`
+
+The event still bubbles, is composed, and is cancelable. Call `preventDefault()` to keep the banner open.
+
+```js
+// Before
+banner.addEventListener('close', (event) => {
+  if (hasUnsavedChanges) {
+    event.preventDefault();
+  }
+});
+
+// After
+banner.addEventListener('swc-close', (event) => {
+  if (hasUnsavedChanges) {
+    event.preventDefault();
+  }
+});
+```
+
+## Accessibility
+
+- The message is announced when the banner opens. The inner container has `role="alert"`, and the host is hidden until `open` is set.
+- The decorative variant icon is hidden from assistive technology. Put the meaning in the message text instead of relying on the icon.
+- The dismiss button is named "Close". It is reachable with `Tab` and activates with `Enter` or `Space`. When the banner is `dismissible`, `Escape` also dismisses it.
+
+## Styling
+
+Spectrum 2 exposes a small set of `--swc-alert-banner-*` custom properties on `<swc-alert-banner>`.
+
+<div
+  style={{
+    borderLeft: '4px solid #dba842',
+    background: 'rgba(219, 168, 66, 0.12)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
+  <code>{'--mod-alert-banner-*'}</code> properties <strong>do not apply</strong>{' '}
+  to <code>{'<swc-alert-banner>'}</code>. Remove or replace every{' '}
+  <code>{'--mod-alert-banner-*'}</code> override with the{' '}
+  <code>{'--swc-alert-banner-*'}</code> equivalents below.
+</div>
+
+### Public custom properties
+
+| Custom property                           | Description                            |
+| ----------------------------------------- | -------------------------------------- |
+| `--swc-alert-banner-background-color`     | Background color of the banner         |
+| `--swc-alert-banner-color`                | Text and icon color                    |
+| `--swc-alert-banner-min-height`           | Minimum block size                     |
+| `--swc-alert-banner-max-inline-size`      | Maximum inline size                    |
+| `--swc-alert-banner-font-size`            | Message font size                      |
+| `--swc-alert-banner-line-height`          | Message line height                    |
+| `--swc-alert-banner-icon-size`            | Size of the variant icon               |
+| `--swc-alert-banner-gap`                  | Space between the icon and the message |
+| `--swc-alert-banner-padding-inline-start` | Space before the icon                  |
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-alert-banner-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them will break without
+  warning on minor releases.
+</div>
+
+## Checklist
+
+- [ ] Update imports
+- [ ] Rename all `<sp-alert-banner>` to `<swc-alert-banner>`
+- [ ] Rename `<sp-button slot="action">` to `<swc-button slot="action">`
+- [ ] Listen for `swc-close` instead of `close`
+- [ ] Replace `--mod-alert-banner-*` overrides with `--swc-alert-banner-*` equivalents

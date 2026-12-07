@@ -9,7 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { CSSResultArray, PropertyValues, TemplateResult } from 'lit';
+import { CSSResultArray, nothing, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
@@ -21,6 +21,7 @@ import {
 import {
   ALERT_BANNER_VALID_VARIANTS,
   type AlertBannerVariant,
+  SWC_ALERT_BANNER_CLOSE_EVENT,
 } from './AlertBanner.types.js';
 
 /**
@@ -30,7 +31,7 @@ import {
  * @slot - The main content of the alert banner.
  * @slot action - An optional action button for the alert banner.
  *
- * @fires close - Dispatched when the alert banner is dismissed. Cancelable.
+ * @fires swc-close - Dispatched when the alert banner is dismissed from the close button or the Escape key. Bubbles, is composed, and is cancelable. Calling `preventDefault()` keeps the banner open.
  */
 export abstract class AlertBannerBase extends SpectrumElement {
   public static override get styles(): CSSResultArray {
@@ -82,11 +83,13 @@ export abstract class AlertBannerBase extends SpectrumElement {
     return resolveEnum(this.variant, ALERT_BANNER_VALID_VARIANTS, '');
   }
 
-  protected abstract renderIcon(variant: string): TemplateResult;
+  protected abstract renderIcon(
+    variant: AlertBannerVariant
+  ): TemplateResult | typeof nothing;
 
   protected shouldClose(): void {
     const applyDefault = this.dispatchEvent(
-      new CustomEvent('close', {
+      new CustomEvent(SWC_ALERT_BANNER_CLOSE_EVENT, {
         composed: true,
         bubbles: true,
         cancelable: true,
