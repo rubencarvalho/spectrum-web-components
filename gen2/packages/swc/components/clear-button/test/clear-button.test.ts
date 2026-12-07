@@ -485,15 +485,14 @@ export const SizeDimensionsTest: Story = {
 
     await step('static-color white adopts the static icon color', async () => {
       clearButton.size = 'm';
-      const before = getComputedStyle(internalButton as Element).color;
       clearButton.staticColor = 'white';
       await clearButton.updateComplete;
       // The color transitions, so wait for it to settle.
       await waitFor(() =>
         expect(
           getComputedStyle(internalButton as Element).color,
-          'static white changes the icon color'
-        ).not.toBe(before)
+          'static white icon color is white'
+        ).toMatch(/^(rgb\(255, 255, 255\)|color\(srgb 1 1 1(?: \/ 1)?\))$/)
       );
     });
   },

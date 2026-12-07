@@ -88,6 +88,10 @@ swc-clear-button[static-color='white'] {
 }
 ```
 
+### 3. Default `size` reflection
+
+If you omit `size`, `<swc-clear-button>` reflects **`size="m"`** on the host. Spectrum 1 did not reflect a default attribute, though the visual default was medium. Update DOM selectors or snapshots that assumed no `size` attribute.
+
 ## Accessibility
 
 `<swc-clear-button>` renders a native inner `<button>` with delegated focus. Keyboard and screen reader behavior matches a standard button when `accessible-label` provides a discernible name.
@@ -157,3 +161,4 @@ Spectrum 2 exposes reviewed `--swc-clear-button-*` custom properties on `<swc-cl
 - [ ] Replace `variant="overBackground"` with `static-color="white"`
 - [ ] Remove `quiet`
 - [ ] Replace `--mod-clear-button-*` overrides with `--swc-clear-button-*` equivalents
+- [ ] Update DOM selectors and snapshots for default `size="m"` reflection

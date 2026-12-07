@@ -126,7 +126,7 @@ export const StaticColors: Story = {
       })}
     </div>
   `,
-  tags: ['options', '!test'],
+  tags: ['options'],
   parameters: {
     flexLayout: false,
   },
