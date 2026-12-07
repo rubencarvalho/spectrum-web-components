@@ -135,6 +135,14 @@
       "types": "./dist/components/field-group/index.d.ts",
       "import": "./dist/components/field-group/index.js"
     },
+    "./components/field-label": {
+      "types": "./dist/components/field-label/index.d.ts",
+      "import": "./dist/components/field-label/index.js"
+    },
+    "./components/field-label/index.js": {
+      "types": "./dist/components/field-label/index.d.ts",
+      "import": "./dist/components/field-label/index.js"
+    },
     "./components/icon": {
       "types": "./dist/components/icon/index.d.ts",
       "import": "./dist/components/icon/index.js"
@@ -550,6 +558,12 @@
       ],
       "components/field-group/index.js": [
         "dist/components/field-group/index.d.ts"
+      ],
+      "components/field-label": [
+        "dist/components/field-label/index.d.ts"
+      ],
+      "components/field-label/index.js": [
+        "dist/components/field-label/index.d.ts"
       ],
       "components/icon": [
         "dist/components/icon/index.d.ts"

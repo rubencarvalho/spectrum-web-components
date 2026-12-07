@@ -86,6 +86,7 @@
     - [Field group migration plan](field-group/migration-plan.md)
     - [Field Group migration roadmap](field-group/rendering-and-styling-migration-analysis.md)
 - Field Label
+    - [Field label migration plan](field-label/migration-plan.md)
     - [Field label migration roadmap](field-label/rendering-and-styling-migration-analysis.md)
 - Grid
     - [Grid component accessibility specification](grid/component-accessibility-specification.md)
