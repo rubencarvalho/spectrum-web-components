@@ -1,0 +1,193 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Field group/Migration guide" />
+
+# Field group migration guide
+
+Replace `<sp-field-group>` with `<swc-field-group>`, replace `horizontal` and `vertical` with `orientation`, rename `label` to `accessible-label`, and move help text into the `description` and `error-text` slots.
+
+## Installation
+
+```bash
+# Remove
+yarn remove @spectrum-web-components/field-group
+
+# Add
+yarn add @adobe/spectrum-wc
+```
+
+Update your import:
+
+```js
+// Before
+import '@spectrum-web-components/field-group/sp-field-group.js';
+
+// After
+import '@adobe/spectrum-wc/components/field-group/swc-field-group.js';
+```
+
+> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath registers and loads only that component's bundle.
+
+## What changed
+
+### Renamed
+
+| Area                  | Spectrum 1 (`sp-field-group`)                            | Spectrum 2 (`swc-field-group`)                                           |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Tag                   | `sp-field-group`                                         | `swc-field-group`                                                        |
+| Import path           | `@spectrum-web-components/field-group/sp-field-group.js` | `@adobe/spectrum-wc/components/field-group/swc-field-group.js`           |
+| Orientation           | `horizontal` / `vertical` booleans                       | `orientation="horizontal\|vertical"` (default `vertical`)                |
+| Group name            | `label="…"` (sets `aria-label` on the host)              | `accessible-label="…"` or `accessible-labelledby="…"`                    |
+| Help text slot        | `slot="help-text"` holding an `<sp-help-text>`           | `slot="description"` holding plain content                               |
+| Error text slot       | `slot="negative-help-text"` holding an `<sp-help-text>`  | `slot="error-text"` holding plain content, shown while `invalid`         |
+| CSS custom properties | `--mod-fieldgroup-*`                                     | `--swc-field-group-*` and `--swc-form-field-*` (see [Styling](#styling)) |
+
+### Added in Spectrum 2
+
+| Addition                               | Notes                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `size` attribute (`s`, `m`, `l`, `xl`) | Sets the gap between items and the description and error text size. Medium is the default.        |
+| `accessible-labelledby` attribute      | Names the group with an element you already have, such as a heading.                              |
+| `accessible-describedby` attribute     | Adds a reference to the group's description, combined with the slotted description or error text. |
+| Error icon                             | An alert icon shows while `invalid`, so the state does not rely on color alone.                   |
+
+### Removed in Spectrum 2
+
+| Removed                        | Replacement                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| `horizontal` and `vertical`    | `orientation`                                                                             |
+| `label` attribute              | `accessible-label`                                                                        |
+| `--mod-fieldgroup-*` overrides | `--swc-field-group-*` equivalents (see [Styling](#styling))                               |
+| `role` on the host             | None. The `group` role is on an inner element. Do not set `role` or `aria-*` on the host. |
+
+The `invalid` attribute and the default slot keep their names. The group still does not validate its items or hold a value.
+
+`swc-field-group` has no visible label slot. Name the group with `accessible-label`, or point `accessible-labelledby` at a visible heading.
+
+The group does not pass `size` to its items. Set `size` on each item.
+
+## Update your code
+
+### 1. Rename the tag and replace `horizontal` and `vertical`
+
+```html
+<!-- Before -->
+<sp-field-group horizontal label="Notify me by">
+  <sp-checkbox>Email</sp-checkbox>
+  <sp-checkbox>Text message</sp-checkbox>
+</sp-field-group>
+
+<!-- After -->
+<swc-field-group orientation="horizontal" accessible-label="Notify me by">
+  <sp-checkbox>Email</sp-checkbox>
+  <sp-checkbox>Text message</sp-checkbox>
+</swc-field-group>
+```
+
+`vertical` is the default, so drop it. Set `orientation` from a single value instead of toggling two booleans.
+
+Only the group changes in this step. `swc-checkbox` is not available yet, so keep your existing items inside the group.
+
+### 2. Name the group
+
+`label` set `aria-label` on the host. Use `accessible-label` for a string name, or `accessible-labelledby` to point at a visible heading. When both are set, `accessible-labelledby` wins.
+
+```html
+<!-- Before -->
+<sp-field-group label="Notify me by">…</sp-field-group>
+
+<!-- After: string name -->
+<swc-field-group accessible-label="Notify me by">…</swc-field-group>
+
+<!-- After: name from a visible heading -->
+<h4 id="notify-heading">Notify me by</h4>
+<swc-field-group accessible-labelledby="notify-heading">…</swc-field-group>
+```
+
+### 3. Rename the help text slots
+
+Remove the `<sp-help-text>` wrapper. The slots take plain content.
+
+```html
+<!-- Before -->
+<sp-field-group invalid label="Notify me by">
+  <sp-help-text slot="help-text">Choose how we reach you.</sp-help-text>
+  <sp-help-text slot="negative-help-text">Select at least one.</sp-help-text>
+  …
+</sp-field-group>
+
+<!-- After -->
+<swc-field-group invalid accessible-label="Notify me by">
+  <span slot="description">Choose how we reach you.</span>
+  <span slot="error-text">Select at least one.</span>
+  …
+</swc-field-group>
+```
+
+While `invalid`, the `error-text` replaces the description and an alert icon shows beside it.
+
+## Accessibility
+
+- **Group name:** every group needs a name. See [step 2](#2-name-the-group). A group with no name logs a dev-mode warning.
+- **`aria-label` / `aria-labelledby` on the host are ignored.** They do not name the group and log a dev-mode warning. Use `accessible-label` or `accessible-labelledby` instead.
+- **Error text:** always pair `invalid` with slotted `error-text`. Without it, the console warns that the error is conveyed by color and icon alone.
+- **`aria-invalid`:** the group does not set it, because `role="group"` does not support it. The error text is the group's description. Set `aria-invalid` on the individual items that are in error.
+
+## Styling
+
+Spectrum 2 exposes a reduced set of `--swc-*` custom properties on `<swc-field-group>`. The Spectrum 1 `--mod-fieldgroup-*` surface is not carried forward.
+
+{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+
+<div
+  style={{
+    borderLeft: '4px solid #dba842',
+    background: 'rgba(219, 168, 66, 0.12)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
+  <code>{'--mod-fieldgroup-*'}</code> properties <strong>do not apply</strong>{' '}
+  to <code>{'<swc-field-group>'}</code>. Remove every{' '}
+  <code>{'--mod-fieldgroup-*'}</code> override. Use the reduced{' '}
+  <code>{'--swc-*'}</code> set below.
+</div>
+
+### Public custom properties
+
+{/* @todo Replace the Description column with the `@cssprop` JSDoc descriptions from `<swc-field-group>`'s CEM entry once they are added in a follow-up PR. */}
+
+| Custom property                          | Description                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `--swc-field-group-item-gap`             | Space between items, or between wrapped rows when horizontal. Changes by size. |
+| `--swc-field-group-row-gap`              | Space between the items and the description or error text. Changes by size.    |
+| `--swc-form-field-description-font-size` | Font size of the description and error text. Changes by size.                  |
+| `--swc-form-field-invalid-icon-gap`      | Space between the error icon and the error message. Changes by size.           |
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-field-group-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them will break without
+  warning on minor releases.
+</div>
+
+## Checklist
+
+- [ ] Swap the import to `@adobe/spectrum-wc/components/field-group/swc-field-group.js`.
+- [ ] Rename `<sp-field-group>` to `<swc-field-group>`.
+- [ ] Replace `horizontal` and `vertical` with `orientation`.
+- [ ] Replace `label` with `accessible-label`, or use `accessible-labelledby` with a visible heading.
+- [ ] Rename `slot="help-text"` to `slot="description"` and `slot="negative-help-text"` to `slot="error-text"`, and remove the `<sp-help-text>` wrappers.
+- [ ] Provide `error-text` whenever `invalid` is set.
+- [ ] Set `size` on each item, not only on the group.
+- [ ] Remove all `--mod-fieldgroup-*` overrides; adopt the `--swc-field-group-*` properties above where needed.
