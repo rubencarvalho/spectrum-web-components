@@ -1,0 +1,228 @@
+{
+  "primitives": [
+    {
+      "coreMatch": {
+        "dirs": ["controllers", "mixins", "utils"],
+        "names": [
+          "active-descendant",
+          "active-descendant-controller",
+          "aria-activedescendant",
+          "aria-activedescendant-controller"
+        ]
+      },
+      "description": "Active-descendant option traversal while keeping DOM focus on a host control.",
+      "keywords": [
+        "active descendant",
+        "active-descendant",
+        "aria-activedescendant",
+        "ariaactivedescendant",
+        "ariaactivedescendantelement"
+      ],
+      "name": "aria-activedescendant"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["color-controller"]
+      },
+      "description": "Color space parsing, conversion, and state management.",
+      "keywords": ["color-controller", "colorcontroller"],
+      "name": "color"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["utils", "controllers"],
+        "names": ["dismissible-stack", "dismissible-stack-controller"]
+      },
+      "description": "LIFO Escape-key coordination across stacked top-layer surfaces.",
+      "keywords": [
+        "dismissible-stack",
+        "dismissiblestack",
+        "isTopDismissible",
+        "registerDismissible"
+      ],
+      "name": "dismissible-stack"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["field-association-controller"]
+      },
+      "description": "ElementInternals form association, validity, disabled fieldset cascade, and reset.",
+      "keywords": [
+        "field-association-controller",
+        "fieldassociationcontroller"
+      ],
+      "name": "field-association"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["mixins"],
+        "names": ["field-description-mixin"]
+      },
+      "description": "Field description and invalid-state error text slot wiring.",
+      "keywords": ["field-description-mixin", "fielddescriptionmixin"],
+      "name": "field-description"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers", "mixins", "utils"],
+        "names": [
+          "field-status",
+          "field-status-controller",
+          "field-status-mixin"
+        ]
+      },
+      "description": "Shared authored field status handling (disabled, readonly, invalid) and validation state.",
+      "keywords": [
+        "field status",
+        "field-status",
+        "fieldstatus",
+        "validation messaging"
+      ],
+      "name": "field-status"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers", "mixins", "utils"],
+        "names": [
+          "focus-restore",
+          "focus-restore-controller",
+          "focus-scope",
+          "focus-scope-controller",
+          "focus-trap",
+          "focus-trap-controller"
+        ]
+      },
+      "description": "Focus containment and restoration for modal dialogs, trays, and blocking overlays.",
+      "keywords": [
+        "alertdialog",
+        "bottom-sheet",
+        "focus containment",
+        "focus trap",
+        "focus-trap",
+        "role=\"alertdialog\"",
+        "role=\"dialog\"",
+        "swc-dialog",
+        "trap focus",
+        "trapping focus",
+        "traps focus"
+      ],
+      "name": "focus-trap"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["hover-controller"]
+      },
+      "description": "Hover and keyboard-focus trigger coordination for overlay surfaces.",
+      "keywords": ["hover-controller", "hovercontroller"],
+      "name": "hover"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["mixins"],
+        "names": ["labelling-mixin"]
+      },
+      "description": "Accessible label slot, accessible-label, and accessible-labelledby wiring.",
+      "keywords": ["labelling-mixin", "labellingmixin"],
+      "name": "labelling"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["live-selection-controller"]
+      },
+      "description": "Minimal event-driven single-selection enforcement for item-owned state.",
+      "keywords": ["live-selection-controller", "liveselectioncontroller"],
+      "name": "live-selection"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["page-scroll-lock-controller"]
+      },
+      "description": "Reference-counted page scroll lock for stacked blocking surfaces.",
+      "keywords": ["page-scroll-lock-controller", "pagescrolllockcontroller"],
+      "name": "page-scroll-lock"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["placement-controller"]
+      },
+      "description": "Anchored overlay positioning (flip, shift, offset, arrow).",
+      "keywords": ["placement-controller", "placementcontroller"],
+      "name": "placement"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": [
+          "focusgroup-navigation-controller",
+          "roving-tabindex",
+          "roving-tabindex-controller"
+        ]
+      },
+      "description": "Roving-tabindex arrow-key and grid navigation for composite widgets.",
+      "keywords": [
+        "focusgroup-navigation-controller",
+        "focusgroupnavigationcontroller",
+        "keyboard grid navigation",
+        "roving focus",
+        "roving tabindex",
+        "roving-tabindex"
+      ],
+      "name": "roving-tabindex"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers", "mixins", "utils"],
+        "names": ["selection-controller"]
+      },
+      "description": "General single/multiple/range collection selection controller.",
+      "keywords": [
+        "`selected`, `mixed-value`",
+        "keyboard selection",
+        "selection count",
+        "selection indicator",
+        "selection mode",
+        "selection-controller",
+        "selection-mode",
+        "selectioncontroller",
+        "single/multiple"
+      ],
+      "name": "selection"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers"],
+        "names": ["trigger-press-controller"]
+      },
+      "description": "Click-to-toggle trigger handling for light-dismissible overlays.",
+      "keywords": ["trigger-press-controller", "triggerpresscontroller"],
+      "name": "trigger-press"
+    },
+    {
+      "coreMatch": {
+        "dirs": ["controllers", "mixins", "utils"],
+        "names": [
+          "type-ahead",
+          "type-ahead-controller",
+          "typeahead",
+          "typeahead-controller"
+        ]
+      },
+      "description": "Keyboard character-matching typeahead and list-autocomplete filtering.",
+      "keywords": [
+        "aria-autocomplete",
+        "filtering/autocomplete",
+        "list-autocomplete",
+        "printable character navigation",
+        "type-ahead",
+        "typeahead"
+      ],
+      "name": "typeahead"
+    }
+  ]
+}
