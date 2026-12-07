@@ -1,0 +1,92 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as AlertBannerStories from './stories/alert-banner.stories';
+
+<Meta of={AlertBannerStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+An alert banner consists of:
+
+- **Message**: the text, provided through the default slot
+- **Status icon**: shown for the `info` and `negative` variants only
+- **Action button** (optional): a single button, provided through the `action` slot
+- **Close button** (optional): shown when `dismissible` is set
+
+<Canvas of={AlertBannerStories.Anatomy} />
+
+## Options
+
+### Variants
+
+Three variants are available:
+
+- **`neutral`**: default variant, shown without a status icon
+- **`info`**: informative messages, shown with an information icon
+- **`negative`**: errors and critical problems, shown with an alert icon
+
+An invalid `variant` value logs a warning in development and renders as `neutral`.
+
+<Canvas of={AlertBannerStories.Variants} />
+
+### Dismissible
+
+Set `dismissible` to show a close button. Clicking it, or pressing <kbd>Escape</kbd> while the banner is open, dispatches a cancelable `swc-close` event. If no listener calls `preventDefault()`, the banner closes by setting `open` to `false`. The `close()` method closes the banner without dispatching an event.
+
+<Canvas of={AlertBannerStories.Dismissible} />
+
+### With action
+
+Slot one button into `action`. Set `static-color="white"` on it so it stays legible on the banner surface.
+
+<Canvas of={AlertBannerStories.WithAction} />
+
+## Behaviors
+
+### Open and closed
+
+The banner is hidden until `open` is set. Setting `open` back to `false` hides it again.
+
+### Text wrapping
+
+The message wraps when the horizontal space is limited. The action button wraps below the message when both do not fit on one line. Set a `max-inline-size` style on the component to constrain its width.
+
+<Canvas of={AlertBannerStories.TextWrapping} />
+
+## Accessibility
+
+### Features
+
+The `<swc-alert-banner>` element implements several accessibility features:
+
+#### Live region
+
+- The message and the `action` slot content sit in an element with `role="alert"`, an assertive live region.
+- Assistive technologies announce the message when the banner opens, because the closed banner is not rendered.
+- The status icon is decorative and hidden from assistive technologies, so the message text carries the meaning.
+
+#### Keyboard
+
+- The action button and the close button are in the tab order, in that order.
+- <kbd>Escape</kbd> dismisses an open, dismissible banner. A listener can cancel
+  the `swc-close` event to keep the banner open.
+
+#### Visual accessibility
+
+- The banner text uses white on the neutral, informative, and negative surfaces.
+- In forced colors mode, the banner draws a border so its edge stays visible.
+
+### Best practices
+
+- Write a short message that states the problem and what to do next.
+- Use `negative` only for errors, and `info` for neutral information. The variant color is not the only signal, so the message must stand on its own.
+- Use a banner for high-signal messages. Because it announces assertively, avoid opening it for routine updates.
+- Keep the action to a single button with a specific label, such as "Sign in" instead of "OK".
+- Move focus only when the banner is the result of a user action. The banner does not take focus itself.
+
+<Canvas of={AlertBannerStories.Accessibility} />
+
+<DocsFooter />

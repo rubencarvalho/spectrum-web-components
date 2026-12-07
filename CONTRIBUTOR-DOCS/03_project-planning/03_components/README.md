@@ -33,6 +33,7 @@
     - [Action menu component accessibility specification](action-menu/component-accessibility-specification.md)
     - [Action menu migration roadmap](action-menu/rendering-and-styling-migration-analysis.md)
 - Alert Banner
+    - [Alert banner migration plan](alert-banner/migration-plan.md)
     - [Alert Banner migration roadmap](alert-banner/rendering-and-styling-migration-analysis.md)
 - Asset
     - [Asset component plan](asset/component-plan.md)
