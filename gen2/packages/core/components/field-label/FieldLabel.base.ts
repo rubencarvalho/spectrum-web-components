@@ -17,6 +17,7 @@ import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
   componentDocsHref,
+  getActiveElement,
   validateEnum,
 } from '@adobe/spectrum-wc-core/utils/index.js';
 
@@ -45,7 +46,7 @@ const hasToken = (list: string | null | undefined, id: string): boolean =>
  * label must not move focus away from it.
  */
 const INTERACTIVE_SELECTOR =
-  'a[href], button, input, select, textarea, summary, [tabindex]';
+  'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
 
 /**
  * Removes `id` from a space-separated token list.
@@ -296,23 +297,22 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   private readonly _handleClick = (event: MouseEvent): void => {
     // Focus waits until the event has finished, so a listener on an ancestor
     // can still cancel it with `preventDefault()`, as it can for a native label.
-    const clickedInteractive = event
-      .composedPath()
+    // Only nodes before the label in the composed path are inside it. This
+    // includes nodes in the shadow roots of slotted elements.
+    const path = event.composedPath();
+    const clickedInteractive = path
+      .slice(0, path.indexOf(this))
       .some(
-        (node) =>
-          node !== this &&
-          node instanceof Element &&
-          node.matches(INTERACTIVE_SELECTOR) &&
-          this.contains(node)
+        (node) => node instanceof Element && node.matches(INTERACTIVE_SELECTOR)
       );
-    const activeBefore = this.ownerDocument.activeElement;
+    const activeBefore = getActiveElement(this.ownerDocument);
     setTimeout(() => {
       if (
         this.disabled ||
         event.defaultPrevented ||
         clickedInteractive ||
         // A listener that moved focus on its own has the final say.
-        this.ownerDocument.activeElement !== activeBefore
+        getActiveElement(this.ownerDocument) !== activeBefore
       ) {
         return;
       }

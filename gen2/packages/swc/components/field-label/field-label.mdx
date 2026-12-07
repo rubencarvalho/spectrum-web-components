@@ -54,7 +54,7 @@ The `disabled` attribute only changes the label. Set `disabled` on the control a
 
 Set `for` to the `id` of the control that the label names. The control must be in the same tree root as the label. The label gives itself an `id` when it has `for` and no `id`, and adds that `id` to the `aria-labelledby` attribute of a native control. Other ids in the attribute stay, and the label removes only the id it added. When the label leaves the page, or `for` changes, it removes its `id` again.
 
-When a person clicks the label, focus moves to the control. The click does not activate the control, so a checkbox does not toggle. Call `preventDefault()` on the click, on the label or on an ancestor, to stop the focus move. Focus moves after the click event has finished, so a listener on an ancestor can cancel it. Focus does not move when a listener moves it first, or when the click lands on an interactive element inside the label, such as a link.
+When a person clicks the label, focus moves to the control. The click does not activate the control, so a checkbox does not toggle. Call `preventDefault()` on the click, on the label or on an ancestor, to stop the focus move. Focus moves after the click event has finished, so a listener on an ancestor can cancel it. Focus does not move when a listener moves it first, or when the click lands on an interactive element inside the label, such as a link, an editable element, or a control inside the shadow root of a slotted element.
 
 The label sets the `aria-labelledby` attribute of a native control. A control that already names itself with the `ariaLabelledByElements` property loses that list when the label is added. Use ids in `aria-labelledby` for such a control.
 
