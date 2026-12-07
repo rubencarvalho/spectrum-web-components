@@ -1,0 +1,754 @@
+{
+  "corePrimitivesScanned": 34,
+  "primitives": [
+    {
+      "consumers": [
+        {
+          "component": "swatch",
+          "id": "B-08",
+          "matchedKeywords": ["`selected`, `mixed-value`"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "top-nav",
+          "id": "B-11",
+          "matchedKeywords": ["selection indicator"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "action-bar",
+          "id": "B-19",
+          "matchedKeywords": ["selection count"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "action-menu",
+          "id": "B-28",
+          "matchedKeywords": ["selection-mode"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-menu/component-accessibility-specification.md"
+          ],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["keyboard selection"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "table",
+          "id": "B-35",
+          "matchedKeywords": ["single/multiple"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": null,
+      "description": "General single/multiple/range collection selection controller.",
+      "existsInCore": false,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "selection",
+      "recommendedKeystoneOrder": 1
+    },
+    {
+      "consumers": [
+        {
+          "component": "help-text",
+          "id": "B-04",
+          "matchedKeywords": ["validation messaging"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "field-group",
+          "id": "B-05",
+          "matchedKeywords": ["field-status"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/field-group/migration-plan.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "checkbox",
+          "id": "B-06",
+          "matchedKeywords": ["field status", "field-status", "fieldstatus"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/migration-plan.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        }
+      ],
+      "corePath": null,
+      "description": "Shared authored field status handling (disabled, readonly, invalid) and validation state.",
+      "existsInCore": false,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "field-status",
+      "recommendedKeystoneOrder": 2
+    },
+    {
+      "consumers": [
+        {
+          "component": "toast",
+          "id": "B-18",
+          "matchedKeywords": [
+            "alertdialog",
+            "focus containment",
+            "focus trap",
+            "focus-trap",
+            "role=\"alertdialog\""
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/component-accessibility-specification.md",
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/migration-plan.md"
+          ],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "modal",
+          "id": "B-22",
+          "matchedKeywords": ["focus containment"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "tray",
+          "id": "B-23",
+          "matchedKeywords": ["bottom-sheet"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "dialog",
+          "id": "B-24",
+          "matchedKeywords": ["swc-dialog"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "alert-dialog",
+          "id": "B-25",
+          "matchedKeywords": ["alertdialog", "role=\"alertdialog\""],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        }
+      ],
+      "corePath": null,
+      "description": "Focus containment and restoration for modal dialogs, trays, and blocking overlays.",
+      "existsInCore": false,
+      "firstWave": 2,
+      "firstWaveLabel": "Wave 2",
+      "primitive": "focus-trap",
+      "recommendedKeystoneOrder": 3
+    },
+    {
+      "consumers": [
+        {
+          "component": "action-menu",
+          "id": "B-28",
+          "matchedKeywords": ["printable character navigation", "typeahead"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-menu/component-accessibility-specification.md"
+          ],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["typeahead"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": [
+            "aria-autocomplete",
+            "filtering/autocomplete",
+            "list-autocomplete"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": null,
+      "description": "Keyboard character-matching typeahead and list-autocomplete filtering.",
+      "existsInCore": false,
+      "firstWave": 3,
+      "firstWaveLabel": "Wave 3",
+      "primitive": "typeahead",
+      "recommendedKeystoneOrder": 4
+    },
+    {
+      "consumers": [
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": [
+            "active descendant",
+            "active-descendant",
+            "aria-activedescendant",
+            "ariaactivedescendantelement"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": null,
+      "description": "Active-descendant option traversal while keeping DOM focus on a host control.",
+      "existsInCore": false,
+      "firstWave": 4,
+      "firstWaveLabel": "Wave 4",
+      "primitive": "aria-activedescendant",
+      "recommendedKeystoneOrder": 5
+    },
+    {
+      "consumers": [
+        {
+          "component": "field-group",
+          "id": "B-05",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/field-group/migration-plan.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "checkbox",
+          "id": "B-06",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/component-accessibility-specification.md",
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/migration-plan.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "switch",
+          "id": "B-07",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/switch/component-accessibility-specification.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "slider",
+          "id": "B-16",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": ["labellingmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/mixins/labelling-mixin.ts",
+      "description": "Accessible label slot, accessible-label, and accessible-labelledby wiring.",
+      "existsInCore": true,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "labelling",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "swatch",
+          "id": "B-08",
+          "matchedKeywords": ["colorcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "color-field",
+          "id": "B-31",
+          "matchedKeywords": ["colorcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "color-slider",
+          "id": "B-32",
+          "matchedKeywords": ["colorcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "color-area",
+          "id": "B-33",
+          "matchedKeywords": ["colorcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "color-wheel",
+          "id": "B-34",
+          "matchedKeywords": ["colorcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/color-controller",
+      "description": "Color space parsing, conversion, and state management.",
+      "existsInCore": true,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "color",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "checkbox",
+          "id": "B-06",
+          "matchedKeywords": ["fieldassociationcontroller"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/component-accessibility-specification.md",
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/migration-plan.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "switch",
+          "id": "B-07",
+          "matchedKeywords": ["fieldassociationcontroller"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/switch/component-accessibility-specification.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "slider",
+          "id": "B-16",
+          "matchedKeywords": ["fieldassociationcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["fieldassociationcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": ["fieldassociationcontroller"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/field-association-controller",
+      "description": "ElementInternals form association, validity, disabled fieldset cascade, and reset.",
+      "existsInCore": true,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "field-association",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "field-group",
+          "id": "B-05",
+          "matchedKeywords": ["fielddescriptionmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/field-group/migration-plan.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "checkbox",
+          "id": "B-06",
+          "matchedKeywords": ["fielddescriptionmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/migration-plan.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "switch",
+          "id": "B-07",
+          "matchedKeywords": ["fielddescriptionmixin"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["fielddescriptionmixin"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": ["fielddescriptionmixin"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/mixins/field-description-mixin.ts",
+      "description": "Field description and invalid-state error text slot wiring.",
+      "existsInCore": true,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "field-description",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "top-nav",
+          "id": "B-11",
+          "matchedKeywords": ["focusgroupnavigationcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "sidenav",
+          "id": "B-12",
+          "matchedKeywords": [
+            "focusgroup-navigation-controller",
+            "focusgroupnavigationcontroller",
+            "roving tabindex"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/sidenav/component-accessibility-specification.md"
+          ],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "tags",
+          "id": "B-13",
+          "matchedKeywords": ["focusgroupnavigationcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 1,
+          "waveLabel": "Wave 1"
+        },
+        {
+          "component": "action-menu",
+          "id": "B-28",
+          "matchedKeywords": [
+            "focusgroupnavigationcontroller",
+            "roving focus",
+            "roving tabindex"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-menu/component-accessibility-specification.md"
+          ],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "table",
+          "id": "B-35",
+          "matchedKeywords": ["keyboard grid navigation"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/focusgroup-navigation-controller",
+      "description": "Roving-tabindex arrow-key and grid navigation for composite widgets.",
+      "existsInCore": true,
+      "firstWave": 1,
+      "firstWaveLabel": "Wave 1",
+      "primitive": "roving-tabindex",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "toast",
+          "id": "B-18",
+          "matchedKeywords": [
+            "dismissible-stack",
+            "dismissiblestack",
+            "isTopDismissible",
+            "registerDismissible"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/migration-plan.md",
+            "docs/BACKLOG.md"
+          ],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "overlay",
+          "id": "B-21",
+          "matchedKeywords": ["dismissible-stack"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "modal",
+          "id": "B-22",
+          "matchedKeywords": ["dismissible-stack"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "tray",
+          "id": "B-23",
+          "matchedKeywords": ["dismissible-stack"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        }
+      ],
+      "corePath": "gen2/packages/core/utils/dismissible-stack.ts",
+      "description": "LIFO Escape-key coordination across stacked top-layer surfaces.",
+      "existsInCore": true,
+      "firstWave": 2,
+      "firstWaveLabel": "Wave 2",
+      "primitive": "dismissible-stack",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "toast",
+          "id": "B-18",
+          "matchedKeywords": [
+            "page-scroll-lock-controller",
+            "pagescrolllockcontroller"
+          ],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/migration-plan.md"
+          ],
+          "wave": 2,
+          "waveLabel": "Wave 2"
+        },
+        {
+          "component": "overlay",
+          "id": "B-21",
+          "matchedKeywords": ["pagescrolllockcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "modal",
+          "id": "B-22",
+          "matchedKeywords": ["pagescrolllockcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "tray",
+          "id": "B-23",
+          "matchedKeywords": ["pagescrolllockcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/page-scroll-lock-controller",
+      "description": "Reference-counted page scroll lock for stacked blocking surfaces.",
+      "existsInCore": true,
+      "firstWave": 2,
+      "firstWaveLabel": "Wave 2",
+      "primitive": "page-scroll-lock",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "overlay",
+          "id": "B-21",
+          "matchedKeywords": ["placementcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "action-menu",
+          "id": "B-28",
+          "matchedKeywords": ["placementcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "picker",
+          "id": "B-29",
+          "matchedKeywords": ["placementcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        },
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": ["placementcontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/placement-controller",
+      "description": "Anchored overlay positioning (flip, shift, offset, arrow).",
+      "existsInCore": true,
+      "firstWave": 3,
+      "firstWaveLabel": "Wave 3",
+      "primitive": "placement",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "overlay",
+          "id": "B-21",
+          "matchedKeywords": ["triggerpresscontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        },
+        {
+          "component": "action-menu",
+          "id": "B-28",
+          "matchedKeywords": ["triggerpresscontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/trigger-press-controller",
+      "description": "Click-to-toggle trigger handling for light-dismissible overlays.",
+      "existsInCore": true,
+      "firstWave": 3,
+      "firstWaveLabel": "Wave 3",
+      "primitive": "trigger-press",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "overlay",
+          "id": "B-21",
+          "matchedKeywords": ["hovercontroller"],
+          "sources": ["docs/BACKLOG.md"],
+          "wave": 3,
+          "waveLabel": "Wave 3"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/hover-controller",
+      "description": "Hover and keyboard-focus trigger coordination for overlay surfaces.",
+      "existsInCore": true,
+      "firstWave": 3,
+      "firstWaveLabel": "Wave 3",
+      "primitive": "hover",
+      "recommendedKeystoneOrder": null
+    },
+    {
+      "consumers": [
+        {
+          "component": "combobox",
+          "id": "B-30",
+          "matchedKeywords": ["liveselectioncontroller"],
+          "sources": [
+            "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md"
+          ],
+          "wave": 4,
+          "waveLabel": "Wave 4"
+        }
+      ],
+      "corePath": "gen2/packages/core/controllers/live-selection-controller",
+      "description": "Minimal event-driven single-selection enforcement for item-owned state.",
+      "existsInCore": true,
+      "firstWave": 4,
+      "firstWaveLabel": "Wave 4",
+      "primitive": "live-selection",
+      "recommendedKeystoneOrder": null
+    }
+  ],
+  "summary": {
+    "backlogItemsScanned": 35,
+    "componentDocsScanned": 77,
+    "existingInCore": 11,
+    "missingFromCore": 5,
+    "totalPrimitives": 16
+  }
+}
