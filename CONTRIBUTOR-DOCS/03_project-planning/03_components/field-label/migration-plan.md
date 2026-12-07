@@ -134,7 +134,7 @@ Migrate field label before the other form fields. `swc-text-field` and `swc-radi
 
 ### Reuse ladder
 
-Following the `swc-component-families` skill, Form fields family. Read first: `swc-text-field` and the [forms strategy RFC](../05_strategies/forms-strategy-rfc.md).
+Following the `swc-component-families` skill, Form fields family. Read first: `swc-text-field` and the [forms strategy RFC](../../05_strategies/forms-strategy-rfc.md).
 
 | Rung        | Item                                                                 | Decision                                                                                                                                                              |
 | ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -248,6 +248,8 @@ Following the `swc-component-families` skill, Form fields family. Read first: `s
 | D2 | No shared controller for target association yet.                                                                                  | Settled (rung 4) |
 | R1 | Review round 1 fixes: the label waits for a not-yet-defined field, removes only the id it added, picks a generated id that is free in the root, ignores a disconnected label, and moves focus after the click event so an ancestor can cancel it. The word joiner sits in its own `aria-hidden` span, so the name is exactly `Label (required)`. | Settled |
 | R2 | Not done: reuse of `renderFieldLabel`, because it renders an in-shadow `<label>` and a named slot for a field that owns its label. One shared `MutationObserver` per root is deferred until a second consumer needs it. | Deferred |
+| R3 | Review round 2 fixes: token ownership uses token membership, not string equality. A removed label `id` is generated again. The wait for an undefined field holds the label weakly. Focus does not move after a click on an interactive element in the label, or when a listener moved focus first. The Disabled story pairs each label with a disabled control. `box-sizing: border-box` is back on `:host`. | Settled |
+| R4 | Not done in round 2: a field in a scoped custom element registry is not awaited, because the wait uses the global registry. A control with an `ariaLabelledByElements` list loses it, documented in the MDX. Dev-only `LabellingMixin` warnings can show on first render when the field comes before the label in the DOM. Visual rules stay on `:host`, because the label has no inner wrapper to carry them. `focus()` stays in a `setTimeout` so an ancestor can cancel it. | Deferred |
 
 ---
 
@@ -255,7 +257,7 @@ Following the `swc-component-families` skill, Form fields family. Read first: `s
 
 - 1st-gen source: [`1st-gen/packages/field-label`](../../../../1st-gen/packages/field-label)
 - [Rendering and styling analysis](./rendering-and-styling-migration-analysis.md)
-- [Forms strategy RFC](../05_strategies/forms-strategy-rfc.md)
+- [Forms strategy RFC](../../05_strategies/forms-strategy-rfc.md)
 - `swc-text-field`: `gen2/packages/swc/components/text-field`
 - Tokens: `@adobe/spectrum-tokens` `field-label.json`
 - React Spectrum S2 `Field.tsx` (necessity indicator and naming)

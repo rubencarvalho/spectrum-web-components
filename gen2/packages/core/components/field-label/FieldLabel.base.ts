@@ -37,6 +37,16 @@ const addToken = (list: string | null | undefined, id: string): string => {
   return (tokens.includes(id) ? tokens : [...tokens, id]).join(' ');
 };
 
+const hasToken = (list: string | null | undefined, id: string): boolean =>
+  (list ?? '').split(/\s+/).includes(id);
+
+/**
+ * Elements whose own click already has a meaning, so a click on one inside the
+ * label must not move focus away from it.
+ */
+const INTERACTIVE_SELECTOR =
+  'a[href], button, input, select, textarea, summary, [tabindex]';
+
 /**
  * Removes `id` from a space-separated token list.
  */
@@ -200,6 +210,10 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   private _syncTarget(): void {
     // A label that is out of the document must not name anything.
     const target = this.isConnected ? this._resolveTarget() : null;
+    if (target && !this.id) {
+      // Removing the id of a labelled control's label must not unname it.
+      this._ensureId();
+    }
     const name = target?.localName ?? '';
     if (
       target &&
@@ -207,11 +221,16 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
       !customElements.get(name) &&
       this._awaitedDefinition !== name
     ) {
-      // Which naming channel applies depends on the upgraded class.
+      // Which naming channel applies depends on the upgraded class. The wait
+      // holds the label weakly, so a label that leaves the page can be freed.
       this._awaitedDefinition = name;
+      const ref = new WeakRef(this);
       void customElements.whenDefined(name).then(() => {
-        this._awaitedDefinition = null;
-        this._syncTarget();
+        const label = ref.deref();
+        if (label) {
+          label._awaitedDefinition = null;
+          label._syncTarget();
+        }
       });
     }
     const viaProperty = !!target && 'accessibleLabelledby' in target;
@@ -233,17 +252,15 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
     const field = target as AccessibleLabelledbyTarget;
     if (viaProperty) {
       const current = field.accessibleLabelledby;
-      const next = addToken(current, labelId);
-      this._addedToken = next !== (current ?? '');
-      field.accessibleLabelledby = next;
+      this._addedToken = !hasToken(current, labelId);
+      field.accessibleLabelledby = addToken(current, labelId);
       // The id may already be listed while the label was not in the tree yet.
       // An unchanged value does not re-render the field, so ask it to resolve.
       (field as Partial<UpdatableElement>).requestUpdate?.();
     } else {
       const current = target.getAttribute('aria-labelledby');
-      const next = addToken(current, labelId);
-      this._addedToken = next !== (current ?? '');
-      target.setAttribute('aria-labelledby', next);
+      this._addedToken = !hasToken(current, labelId);
+      target.setAttribute('aria-labelledby', addToken(current, labelId));
     }
     this._target = target;
     this._namedId = labelId;
@@ -279,8 +296,24 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   private readonly _handleClick = (event: MouseEvent): void => {
     // Focus waits until the event has finished, so a listener on an ancestor
     // can still cancel it with `preventDefault()`, as it can for a native label.
+    const clickedInteractive = event
+      .composedPath()
+      .some(
+        (node) =>
+          node !== this &&
+          node instanceof Element &&
+          node.matches(INTERACTIVE_SELECTOR) &&
+          this.contains(node)
+      );
+    const activeBefore = this.ownerDocument.activeElement;
     setTimeout(() => {
-      if (this.disabled || event.defaultPrevented) {
+      if (
+        this.disabled ||
+        event.defaultPrevented ||
+        clickedInteractive ||
+        // A listener that moved focus on its own has the final say.
+        this.ownerDocument.activeElement !== activeBefore
+      ) {
         return;
       }
       this._resolveTarget()?.focus();
