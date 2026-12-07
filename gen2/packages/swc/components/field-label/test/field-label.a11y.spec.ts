@@ -126,16 +126,15 @@ test.describe('Field label - keyboard', () => {
       'components-field-label--disabled',
       'swc-field-label'
     );
+    // Enable the control so only the disabled label can stop the focus move.
     await page.evaluate(() => {
-      const label = document.querySelector('swc-field-label')!;
-      const input = document.createElement('input');
-      input.id = 'disabled-target';
-      label.after(input);
-      label.setAttribute('for', 'disabled-target');
+      document.querySelector('#disabled-input')!.removeAttribute('disabled');
     });
 
     await page.locator('swc-field-label').first().click();
+    // Focus moves after the click event, so wait before the negative check.
+    await page.waitForTimeout(100);
 
-    await expect(page.locator('#disabled-target')).not.toBeFocused();
+    await expect(page.locator('#disabled-input')).not.toBeFocused();
   });
 });

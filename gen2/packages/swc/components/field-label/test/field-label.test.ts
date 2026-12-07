@@ -361,6 +361,31 @@ export const ClickFocusTest: Story = {
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(document.activeElement, 'focus stays put').not.toBe(input);
     });
+
+    await step('leaves focus alone when an ancestor moves it', async () => {
+      const other = document.createElement('button');
+      canvasElement.append(other);
+      canvasElement.addEventListener('click', () => other.focus(), {
+        once: true,
+      });
+      await userEvent.click(label);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.activeElement, 'ancestor choice wins').toBe(other);
+      other.remove();
+    });
+
+    await step(
+      'leaves focus on a clicked control inside the label',
+      async () => {
+        const inner = document.createElement('button');
+        inner.textContent = 'Info';
+        label.append(inner);
+        await userEvent.click(inner);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(document.activeElement, 'inner control keeps focus').toBe(inner);
+        inner.remove();
+      }
+    );
   },
 };
 
@@ -565,6 +590,34 @@ export const AssociationEdgeCasesTest: Story = {
           input.getAttribute('aria-labelledby')?.split(' '),
           'consumer token stays'
         ).toContain('mine')
+      );
+    });
+
+    await step('keeps a consumer token that has extra whitespace', async () => {
+      const mine = document.createElement('swc-field-label') as FieldLabel;
+      mine.id = 'spaced';
+      input.setAttribute('aria-labelledby', `  ${first.id}   spaced `);
+      canvasElement.append(mine);
+      mine.for = 'a';
+      await mine.updateComplete;
+      mine.remove();
+      await waitFor(() =>
+        expect(
+          input.getAttribute('aria-labelledby')?.split(/\s+/),
+          'consumer token stays'
+        ).toContain('spaced')
+      );
+    });
+
+    await step('keeps the name when the label id is removed', async () => {
+      input.setAttribute('aria-labelledby', `${first.id} ${second.id}`);
+      second.removeAttribute('id');
+      await waitFor(() => expect(second.id, 'id is generated').toBeTruthy());
+      await waitFor(() =>
+        expect(
+          input.getAttribute('aria-labelledby')?.split(' ').sort(),
+          'name points at the new id'
+        ).toEqual([first.id, second.id].sort())
       );
     });
 

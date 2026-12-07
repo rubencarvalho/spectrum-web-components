@@ -166,24 +166,25 @@ SideAligned.storyName = 'Side aligned';
 
 export const Disabled: Story = {
   render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Disabled label' })}
+    ${template({
+      ...args,
+      'default-slot': 'Disabled label',
+      for: 'disabled-input',
+    })}
+    <input id="disabled-input" type="text" disabled />
     ${template({
       ...args,
       'default-slot': 'Disabled and required label',
+      for: 'disabled-required-input',
       required: true,
     })}
+    <input id="disabled-required-input" type="text" disabled required />
   `,
   args: {
     disabled: true,
   },
   parameters: {
     flexLayout: 'column-stretch',
-    a11y: {
-      // WCAG 1.4.3 exempts text of inactive components. axe only applies that
-      // exemption to native disabled controls and `aria-disabled`, not to a
-      // label that is disabled by attribute.
-      exclude: { 'color-contrast': ['swc-field-label'] },
-    },
   },
   tags: ['states'],
 };

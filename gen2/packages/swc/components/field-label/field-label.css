@@ -17,6 +17,7 @@
   --_swc-field-label-color: var(--swc-field-label-color, token("neutral-subdued-content-color-default"));
   --_swc-field-label-line-height: token("line-height-100");
 
+  box-sizing: border-box;
   display: block;
   block-size: fit-content;
   font-size: var(--_swc-field-label-font-size);
