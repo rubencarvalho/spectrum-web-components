@@ -10,6 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
+/**
+ * The valid variants of the alert banner.
+ */
 export const ALERT_BANNER_VALID_VARIANTS = [
   'neutral',
   'info',
@@ -19,3 +22,8 @@ export const ALERT_BANNER_VALID_VARIANTS = [
 export type AlertBannerVariant =
   | (typeof ALERT_BANNER_VALID_VARIANTS)[number]
   | '';
+
+/**
+ * Dispatched when the alert banner is dismissed. Cancelable.
+ */
+export const SWC_ALERT_BANNER_CLOSE_EVENT = 'swc-close';
