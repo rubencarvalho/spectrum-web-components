@@ -92,6 +92,17 @@ Complete phases 1–8 composing `action-group`, `close-button`, selection count 
 - **Acceptance (Step 1):** `node --test` covers the parser and the keyword table. The output lists focus trap with at least 4 Wave 3 consumers and typeahead with picker, combobox, and action-menu. Output is the same on every run. Only new files change.
 - **Metric:** private duplicate implementations of a listed primitive at merge (target 0). Median lead time per wave, before and after.
 
+### B-37 swc-migrate: a consumer codemod compiled from the 31 migration guides · @s2-builder
+- **Problem:** 31 gen2 components ship a `migration-guide.mdx` with structured Renamed, Removed, and `--mod-*` to `--swc-*` tables. Badge alone has 5 renamed rows, 3 removed rows, and about 15 custom property rows. Consumers apply every row by hand, and no tool checks that the tables stay accurate or readable by a machine.
+- **Outcome:** a consumer runs one command and gets a reviewed diff from `sp-*` to `swc-*`. The tool changes tags, imports, and custom properties, and adds a TODO note at each default change or removed API. The guides become the single source for both the docs and the tool.
+- **Step 1 (new package, new files only):** `gen2/packages/tools/swc-migrate/` with:
+-   - a parser that reads the Renamed, Removed, and custom-property tables of every `migration-guide.mdx` into a generated `migration-map.json`
+-   - a CLI, `swc-migrate [--write] [--strict] <glob>`, that changes `sp-x` to `swc-x` in opening and closing tags, changes import paths, and changes `--mod-*` to `--swc-*` in `.html`, `.css`, and Lit `html` templates in `.ts` files. For default changes and removed APIs, it adds a `swc-migrate:` TODO comment, for example where the badge default `variant` changes from `informative` to `neutral`. Dry run is the default and prints a unified diff.
+- **Acceptance:** parser unit tests use the badge, button, and text-field guides. A fixture with `sp-badge`, `sp-button`, and `sp-status-light` migrates to markup with no `sp-` tags and has one TODO for each default change. `--strict` prints `file:line` for every table row it cannot parse and exits with a non-zero code. `yarn lint:gen2` passes.
+- **Step 2:** a `lint:migration-guides` script runs the parser with `--strict`, so every new guide stays machine-readable. The `docs` migration phase then gets the map entry for free.
+- **Step 3:** run the tool on the 1st-gen Storybook templates to generate the before and after snippets in each guide, and publish `migration-map.json` for the Generation twin bet and for consumers' own tools.
+- **Metric:** the share of guide rows that the tool applies automatically (target 70% or more across the 31 guides), and the number of rows that still need manual work.
+
 ## P1: Wave 3 — Overlays, Menus & Dialogs
 
 ### B-20 Migrate `underlay` to gen2 · @s2-builder
