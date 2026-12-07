@@ -21,8 +21,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * test-storybook (see .storybook/test-runner.ts).
  */
 
-// A word joiner sits between the label text and "(required)".
-const REQUIRED_NAME = /^Full name\W*\(required\)$/;
+// The accessible name is exact: no joiner or asterisk leaks into it.
+const REQUIRED_NAME = 'Full name (required)';
 
 test.describe('Field label - ARIA Snapshots', () => {
   test('a native control takes its name from the label', async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe('Field label - ARIA Snapshots', () => {
         return nodes.find((node) => node.role?.value === 'textbox')?.name
           ?.value;
       })
-      .toMatch(REQUIRED_NAME);
+      .toBe(REQUIRED_NAME);
   });
 
   test('the decorative asterisk is not exposed', async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe('Field label - ARIA Snapshots', () => {
     );
 
     await expect(page.locator('swc-field-label').first()).toMatchAriaSnapshot(
-      '- text: /Small\\W*\\(required\\)/'
+      '- text: Small (required)'
     );
   });
 });

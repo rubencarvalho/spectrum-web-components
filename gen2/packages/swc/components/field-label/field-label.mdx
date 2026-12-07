@@ -52,17 +52,17 @@ The `disabled` attribute only changes the label. Set `disabled` on the control a
 
 ### Name a control
 
-Set `for` to the `id` of the control that the label names. The control must be in the same tree root as the label. The label gives itself an `id` when it has none, and adds that `id` to the `aria-labelledby` attribute of a native control. Other ids in the attribute stay. The label removes its `id` again when `for` changes or the label leaves the page.
+Set `for` to the `id` of the control that the label names. The control must be in the same tree root as the label. The label gives itself an `id` when it has `for` and no `id`, and adds that `id` to the `aria-labelledby` attribute of a native control. Other ids in the attribute stay, and the label removes only the id it added. When the label leaves the page, or `for` changes, it removes its `id` again.
 
-When a person clicks the label, focus moves to the control. The click does not activate the control, so a checkbox does not toggle. Call `preventDefault()` on the click to stop the focus move.
+When a person clicks the label, focus moves to the control. The click does not activate the control, so a checkbox does not toggle. Call `preventDefault()` on the click, on the label or on an ancestor, to stop the focus move. Focus moves after the click event has finished, so a listener on an ancestor can cancel it.
 
 <Canvas of={FieldLabelStories.ForNativeControl} />
 
 ### Name a field component
 
-A gen2 field, such as `<swc-text-field>`, has an `accessibleLabelledby` property. When the target has that property, the label adds its `id` to `accessibleLabelledby` instead of the attribute.
+A gen2 field, such as `<swc-text-field>`, has an `accessibleLabelledby` property. When the target has that property, the label adds its `id` to `accessibleLabelledby` instead of the attribute. If the field is not defined yet, the label waits for its definition and then switches to the property.
 
-A gen2 field also has a `label` slot that renders its own visible label. Use that slot when it is enough. Use `<swc-field-label>` when the label must sit apart from the field, for example in a grid of labels.
+A gen2 field also has a `label` slot that renders its own visible label. Use that slot for an ordinary field. Use `<swc-field-label>` for a native control, for a label that must sit apart from the field, or for a side-aligned layout.
 
 <Canvas of={FieldLabelStories.ForFieldComponent} />
 
