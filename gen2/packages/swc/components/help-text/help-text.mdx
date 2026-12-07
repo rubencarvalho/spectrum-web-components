@@ -75,7 +75,7 @@ The `<swc-help-text>` element implements several accessibility features:
 ### Best practices
 
 - Write a hint that stays true while the field is valid, and a validation message that says what to fix.
-- If the field already shows its own error icon next to the message, check that the field and the help text do not show two icons.
+- A negative help text always shows its own icon. If the field already shows an error icon, such as `<swc-text-field>` with `field-status="invalid"`, use the field's `error-text` slot instead of a separate help text, so the message shows one icon.
 - Do not use `disabled` to hide a message. Remove the element when the message no longer applies.
 - Keep the message short. Do not put links or other interactive content in the slot.
 

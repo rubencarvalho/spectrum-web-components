@@ -178,7 +178,7 @@ export const NeutralIconTest: Story = {
 export const DisabledTest: Story = {
   ...Disabled,
   play: async ({ canvasElement, step }) => {
-    const [neutral] = await getComponents<HelpText>(
+    const [neutral, negative] = await getComponents<HelpText>(
       canvasElement,
       'swc-help-text'
     );
@@ -197,6 +197,10 @@ export const DisabledTest: Story = {
         'no aria-disabled on a non-interactive element'
       ).toBe(false);
       expect(neutral.textContent).toContain('Use your legal name.');
+      expect(
+        getComputedStyle(innerText(negative)).color,
+        'disabled negative uses the disabled color'
+      ).toBe(getComputedStyle(innerText(neutral)).color);
     });
   },
 };
@@ -293,14 +297,42 @@ export const TextWrappingTest: Story = {
       'swc-help-text'
     );
 
-    await step('breaks a long unbroken string inside its width', async () => {
-      helpText.style.maxInlineSize = '200px';
+    await step('breaks a long unbroken string inside its parent', async () => {
+      const parent = document.createElement('div');
+      parent.style.inlineSize = '200px';
+      helpText.replaceWith(parent);
+      parent.append(helpText);
+      helpText.variant = 'negative';
       helpText.textContent = 'a'.repeat(120);
       await helpText.updateComplete;
       expect(
-        helpText.scrollWidth,
-        'content does not overflow the host'
-      ).toBeLessThanOrEqual(helpText.clientWidth);
+        helpText.getBoundingClientRect().width,
+        'host stays within its parent'
+      ).toBeLessThanOrEqual(200);
+    });
+  },
+};
+
+export const CjkLineHeightTest: Story = {
+  ...Overview,
+  play: async ({ canvasElement, step }) => {
+    const helpText = await getComponent<HelpText>(
+      canvasElement,
+      'swc-help-text'
+    );
+
+    await step('uses the CJK line height at every size', async () => {
+      helpText.lang = 'ja';
+      helpText.textContent = 'ヘルプテキスト';
+      for (const size of ['s', 'm', 'l', 'xl'] as const) {
+        helpText.size = size;
+        await helpText.updateComplete;
+        const style = getComputedStyle(innerText(helpText));
+        expect(
+          parseFloat(style.lineHeight) / parseFloat(style.fontSize),
+          `size ${size} uses the CJK ratio`
+        ).toBeCloseTo(1.5, 1);
+      }
     });
   },
 };

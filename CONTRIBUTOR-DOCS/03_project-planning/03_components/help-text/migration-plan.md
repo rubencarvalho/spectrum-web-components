@@ -68,7 +68,7 @@
 - Must ship: `variant` (`neutral`, `negative`, with an always-on alert icon), `size` (`s`, `m`, `l`, `xl`), and `disabled`, with S2 tokens for light, dark, CJK, and forced colors.
 - Breaking changes proposed: drop the `ManageHelpText` mixin and its `help-text` and `negative-help-text` slots in favor of the field-owned `description` and `error-text` slots (already shipped by `text-field`), swap the validation icon from Alert to AlertTriangle, and drop all `--mod-*` and `--spectrum-*` overrides.
 - The negative variant never relies on color alone: the message text carries the meaning, the icon is decorative and always rendered for the negative variant (Q1).
-- Reuse ladder: `SizedMixin`, `SpectrumElement`, `validateEnum`, `warnIf`, and `swc-icon` are reused (rung 1). `form-fields.css` and `FieldDescriptionMixin` are not applicable to a standalone element (D2, D3), and no new shared primitive is proposed.
+- Reuse ladder: `SizedMixin`, `SpectrumElement`, `validateEnum` and `swc-icon` are reused (rung 1). `form-fields.css` and `FieldDescriptionMixin` are not applicable to a standalone element (D2, D3), and no new shared primitive is proposed.
 - Not available while drafting: the Figma `S2 / Web` PNG, a component accessibility specification, the Jira list of open gen1 issues, and the Epic number. These are tracked as open questions and are not guessed.
 
 ### Most blocking open questions
@@ -266,7 +266,7 @@ SWC renders the decorative `swc-icon` (with `Icon_AlertTriangle`) and the defaul
 
 Reuse ladder:
 
-1. Reuse: `SpectrumElement`, `SizedMixin`, `validateEnum`, `warnIf`, `swc-icon`, and the `Icon_AlertTriangle` function.
+1. Reuse: `SpectrumElement`, `SizedMixin`, `validateEnum`, `swc-icon`, and the `Icon_AlertTriangle` function.
 2. Extend: not needed.
 3. Abstract: none. `FieldDescriptionMixin` renders description text inside a field's shadow root, so a standalone element has nothing to share with it. Sharing styles with `form-fields.css` would couple an element with no field wrapper to field-only class names, so it is not done.
 4. New code: only the element itself.
@@ -362,7 +362,7 @@ No new shared primitive is added.
 | --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | No role and no live region on the host.                                            | The element is static text. A field owns announcement timing.                                                                             |
 | D2  | `FieldDescriptionMixin` is not used.                                               | It renders description text inside a field's shadow root. A standalone element has no field to own.                                       |
-| D3  | `form-fields.css` is not imported. Its size and icon-color choices are mirrored.   | It is keyed on `.swc-FormField*` classes and `:host(:state(disabled))`.                                                                   |
+| D3  | `form-fields.css` is not imported. Its size choices are mirrored. The icon uses the content color, not `negative-visual-color`.   | It is keyed on `.swc-FormField*` classes and `:host(:state(disabled))`.                                                                   |
 | D4  | `disabled` is a reflected boolean without `DisabledMixin`.                         | `DisabledMixin` sets `aria-disabled` and handles interaction. The element is not interactive and its text must stay exposed to AT.        |
 | D5  | `size` defaults to `m`.                                                            | React Spectrum S2 defaults to `M`. gen2 has no parent that supplies the size, unlike 1st-gen.                                              |
 | D6  | Icon is `Icon_AlertTriangle`.                                                      | Spectrum 2 swapped the validation icon from Alert. `text-field` uses the same icon.                                                       |

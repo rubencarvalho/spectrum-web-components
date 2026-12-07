@@ -15,6 +15,8 @@
 :host {
   display: block;
   inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   block-size: fit-content;
 }
 
@@ -25,7 +27,7 @@
 
 .swc-HelpText {
   --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-medium"));
-  --_swc-help-text-line-height: var(--swc-help-text-line-height, token("line-height-font-size-100"));
+  --_swc-help-text-line-height: var(--swc-help-text-line-height, var(--_swc-help-text-size-line-height, token("line-height-font-size-100")));
 
   display: flex;
   gap: var(--_swc-help-text-text-to-visual);
@@ -61,19 +63,19 @@
 :host([size="s"]) {
   --swc-help-text-text-to-visual: token("base-gap-small");
   --swc-help-text-font-size: token("font-size-75");
-  --swc-help-text-line-height: token("line-height-font-size-75");
+  --_swc-help-text-size-line-height: token("line-height-font-size-75");
 }
 
 :host([size="l"]) {
   --swc-help-text-text-to-visual: token("base-gap-large");
   --swc-help-text-font-size: token("font-size-200");
-  --swc-help-text-line-height: token("line-height-font-size-200");
+  --_swc-help-text-size-line-height: token("line-height-font-size-200");
 }
 
 :host([size="xl"]) {
   --swc-help-text-text-to-visual: token("base-gap-extra-large");
   --swc-help-text-font-size: token("font-size-300");
-  --swc-help-text-line-height: token("line-height-font-size-300");
+  --_swc-help-text-size-line-height: token("line-height-font-size-300");
 }
 
 /* NOTE: `neutral` is the default variant */

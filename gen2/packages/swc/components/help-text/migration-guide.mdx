@@ -38,6 +38,13 @@ import '@adobe/spectrum-wc/components/help-text/swc-help-text.js';
 | Import path      | `@spectrum-web-components/help-text/sp-help-text.js` | `@adobe/spectrum-wc/components/help-text/swc-help-text.js` |
 | CSS custom props | `--mod-helptext-*`                                   | `--swc-help-text-*` (see [Styling](#styling))              |
 
+### Added in Spectrum 2
+
+| Area       | Spectrum 2 (`swc-help-text`)                                                    |
+| ---------- | ------------------------------------------------------------------------------- |
+| `size`     | Defaults to `m` and reflects to the attribute. Set it to match the field.       |
+| `disabled` | A reflected boolean property. It changes the text and icon color, nothing else. |
+
 ### Removed in Spectrum 2
 
 | Removed                                              | Replacement                                                                                                                               |
@@ -82,13 +89,18 @@ Spectrum 1 fields discovered a slotted `<sp-help-text>`. Spectrum 2 fields do no
   accessible-describedby="name-help"
 ></swc-text-field>
 <swc-help-text id="name-help">Use your legal name.</swc-help-text>
+
+<!-- A validation message uses the negative variant -->
+<swc-help-text id="name-error" variant="negative">
+  Enter a name to continue.
+</swc-help-text>
 ```
 
 When the field is a `<swc-text-field>`, prefer its own `description` and `error-text` slots, which show the message in the right place and switch on validation for you. See the [Text field migration guide](?path=/docs/components-text-field-migration-guide--docs).
 
 ## Accessibility
 
-- The element has no role. A field announces the text through `accessible-describedby`.
+- The element has no role. A field announces the text through `accessible-describedby`. See [step 2](#2-link-the-help-text-to-the-field).
 - The icon is hidden from assistive technologies. Put the meaning in the message text instead of relying on the icon or the color.
 - `disabled` does not remove the text from the accessibility tree.
 

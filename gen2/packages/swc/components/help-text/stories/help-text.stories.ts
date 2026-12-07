@@ -160,7 +160,6 @@ export const Accessibility: Story = {
     <swc-text-field
       accessible-label="Name"
       accessible-describedby="accessibility-name-help"
-      field-status="invalid"
       value=""
     ></swc-text-field>
     <swc-help-text id="accessibility-name-help" variant="negative">
