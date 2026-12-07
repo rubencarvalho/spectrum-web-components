@@ -163,3 +163,12 @@ Complete phases 1–8 composing `ColorController` and `color-handle` for circula
 
 ### B-35 Migrate `table` to gen2 · @s2-builder
 Complete phases 1–8 (`swc-table`, `swc-table-head`, `swc-table-head-cell`, `swc-table-body`, `swc-table-row`, `swc-table-cell`) with sortable columns, single/multiple row selection (`checkbox`), keyboard grid navigation, and `emphasized`/`quiet`/`density` variants. Family: Collections & navigation (read `checkbox`, `accordion`, `tabs`). Call `update_task_phase` for each phase.
+
+### B-39 Spec overlay: onion-skin the S2 Figma frame over the live gen2 story · @designer
+- **Problem:** gen2 is a Spectrum 2 redesign, so 1st-gen VRT cannot tell if a gen2 story matches S2. `migration-prep` already requires a PNG of the `S2 / Web` Component frame, but reviewers compare it to Storybook by eye, in two windows. Spacing and corner-radius drift is found late, or not at all.
+- **Outcome:** a designer or builder turns on one toggle and sees the S2 spec laid directly over the live gen2 story. Drift shows up as a bright halo, and nobody needs to switch windows.
+- **Step 1 (new files in `gen2/packages/swc/.storybook/`):** a toolbar addon named Spec overlay. When a story sets `parameters.specOverlay` to a PNG under `CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/spec/`, the toggle draws the PNG over the canvas. Controls: an opacity slider, a difference blend mode, and nudge with the arrow keys (1px, or 10px with Shift). Ship it for the badge and button Options stories.
+- **Acceptance:** the toggle is a real button with `aria-pressed`, the slider has a visible label, and Escape turns the overlay off and returns focus to the toggle. It works in Light and Dark themes. Stories without the parameter do not change. It is visible only with the `dev` tag. `yarn lint:gen2` and `yarn type-check:gen2` pass.
+- **Step 2:** in the `plan` phase, get the frame with the Figma MCP `get_screenshot` tool and save it in `spec/`, so every migration gets an overlay without extra work.
+- **Step 3:** compute a pixel-difference score for each Options story at the matched size, and post it in the `review` phase. A score above the threshold asks @designer for a critique.
+- **Metric:** design-review round trips per migration, and the share of visual fixes found before the PR instead of after.
