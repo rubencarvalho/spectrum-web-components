@@ -130,6 +130,7 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
   private _addedToken = false;
   private _observer: MutationObserver | null = null;
   private _awaitedDefinition: string | null = null;
+  private _cancelDefinitionWait: (() => void) | null = null;
 
   public override connectedCallback(): void {
     super.connectedCallback();
@@ -145,6 +146,9 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
     this.removeEventListener('click', this._handleClick);
     this._observer?.disconnect();
     this._observer = null;
+    this._cancelDefinitionWait?.();
+    this._cancelDefinitionWait = null;
+    this._awaitedDefinition = null;
     this._unnameTarget();
   }
 
@@ -223,13 +227,18 @@ export abstract class FieldLabelBase extends SizedMixin(SpectrumElement, {
       this._awaitedDefinition !== name
     ) {
       // Which naming channel applies depends on the upgraded class. The wait
-      // holds the label weakly, so a label that leaves the page can be freed.
+      // is cancelled on disconnect, so a label that leaves the page can be
+      // freed even if the tag is never defined.
       this._awaitedDefinition = name;
-      const ref = new WeakRef(this);
+      const holder: { label: FieldLabelBase | null } = { label: this };
+      this._cancelDefinitionWait = (): void => {
+        holder.label = null;
+      };
       void customElements.whenDefined(name).then(() => {
-        const label = ref.deref();
+        const label = holder.label;
         if (label) {
           label._awaitedDefinition = null;
+          label._cancelDefinitionWait = null;
           label._syncTarget();
         }
       });
