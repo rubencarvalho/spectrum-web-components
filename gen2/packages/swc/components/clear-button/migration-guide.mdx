@@ -1,0 +1,153 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Clear button/Migration guide" />
+
+# Clear button migration guide
+
+Replace `<sp-clear-button>` with `<swc-clear-button>` and update imports, accessible naming, and styling overrides.
+
+## Installation
+
+```bash
+# Remove
+yarn remove @spectrum-web-components/button
+
+# Add
+yarn add @adobe/spectrum-wc
+```
+
+Update your import:
+
+```js
+// Before
+import '@spectrum-web-components/button/sp-clear-button.js';
+
+// After
+import '@adobe/spectrum-wc/components/clear-button/swc-clear-button.js';
+```
+
+> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath registers and loads only that component's bundle.
+
+## What changed
+
+### Renamed
+
+| Area             | Spectrum 1 (`sp-clear-button`)        | Spectrum 2 (`swc-clear-button`)                                  |
+| ---------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Tag              | `sp-clear-button`                     | `swc-clear-button`                                               |
+| Import path      | `@spectrum-web-components/button/...` | `@adobe/spectrum-wc/components/clear-button/swc-clear-button.js` |
+| Accessible name  | `label` attribute                     | `accessible-label` attribute                                     |
+| CSS custom props | `--mod-clear-button-*`                | `--swc-clear-button-*` (see [Styling](#styling))                 |
+
+### Removed in Spectrum 2
+
+| Removed                          | Replacement                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `variant="overBackground"`       | `static-color="white"`                                                      |
+| `quiet` attribute                | None. Spectrum 2 state backgrounds are already transparent.                 |
+| `label` attribute                | `accessible-label` attribute                                                |
+| Default slot text                | `accessible-label` attribute. Light DOM text is ignored.                    |
+| `--mod-clear-button-*` overrides | `--swc-clear-button-*` equivalents (see [Styling](#styling))                |
+| Host-level button semantics      | Inner `<button type="button">` with delegated focus. Update DOM assertions. |
+
+## Update your code
+
+### 1. Rename the tag and accessible name
+
+```html
+<!-- Before -->
+<sp-clear-button label="Clear search"></sp-clear-button>
+
+<!-- After -->
+<swc-clear-button accessible-label="Clear search"></swc-clear-button>
+```
+
+### 2. Replace `variant="overBackground"` and remove `quiet`
+
+```html
+<!-- Before -->
+<sp-clear-button
+  variant="overBackground"
+  quiet
+  label="Clear search"
+></sp-clear-button>
+
+<!-- After -->
+<swc-clear-button
+  static-color="white"
+  accessible-label="Clear search"
+></swc-clear-button>
+```
+
+### 3. Default `size` reflection
+
+If you omit `size`, `<swc-clear-button>` reflects **`size="m"`** on the host. Spectrum 1 did not reflect a default attribute, though the visual default was medium. Update DOM selectors or snapshots that assumed no `size` attribute.
+
+## Accessibility
+
+`<swc-clear-button>` renders a native inner `<button>` with delegated focus. Keyboard and screen reader behavior matches a standard button when `accessible-label` provides a discernible name.
+
+`<swc-clear-button>` draws its own visible `:focus-visible` ring. Spectrum 1 only changed the icon color on focus. If a parent component draws its own focus ring, set `--swc-clear-button-focus-indicator-color: transparent` on the clear button.
+
+Update tests that asserted host-level button semantics or shadow DOM structure from Spectrum 1.
+
+## Styling
+
+Spectrum 2 exposes reviewed `--swc-clear-button-*` custom properties on `<swc-clear-button>`.
+
+<div
+  style={{
+    borderLeft: '4px solid #dba842',
+    background: 'rgba(219, 168, 66, 0.12)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
+  <code>{'--mod-clear-button-*'}</code> properties <strong>do not apply</strong>{' '}
+  to <code>{'<swc-clear-button>'}</code>. Remove or replace every{' '}
+  <code>{'--mod-clear-button-*'}</code> override with the{' '}
+  <code>{'--swc-clear-button-*'}</code> equivalents below.
+</div>
+
+### Public custom properties
+
+| Custom property                               | Description                               |
+| --------------------------------------------- | ----------------------------------------- |
+| `--swc-clear-button-size`                     | Inline and block size of the clear button |
+| `--swc-clear-button-icon-color-default`       | Cross icon color in the default state     |
+| `--swc-clear-button-icon-color-hover`         | Cross icon color when hovered             |
+| `--swc-clear-button-icon-color-down`          | Cross icon color when pressed             |
+| `--swc-clear-button-icon-color-focus`         | Cross icon color when keyboard focused    |
+| `--swc-clear-button-icon-color-disabled`      | Cross icon color when disabled            |
+| `--swc-clear-button-background-color-default` | Background color in the default state     |
+| `--swc-clear-button-background-color-hover`   | Background color when hovered             |
+| `--swc-clear-button-background-color-down`    | Background color when pressed             |
+| `--swc-clear-button-background-color-focus`   | Background color when keyboard focused    |
+| `--swc-clear-button-focus-indicator-color`    | Focus ring color                          |
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-clear-button-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them will break without
+  warning on minor releases.
+</div>
+
+## Checklist
+
+- [ ] Update imports
+- [ ] Rename all `<sp-clear-button>` to `<swc-clear-button>`
+- [ ] Rename `label` to `accessible-label` and move any slotted text into it
+- [ ] Replace `variant="overBackground"` with `static-color="white"`
+- [ ] Remove `quiet`
+- [ ] Replace `--mod-clear-button-*` overrides with `--swc-clear-button-*` equivalents
+- [ ] Update tests for inner `<button>` semantics and default `size="m"` reflection

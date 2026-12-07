@@ -95,6 +95,14 @@
       "types": "./dist/components/card/index.d.ts",
       "import": "./dist/components/card/index.js"
     },
+    "./components/clear-button": {
+      "types": "./dist/components/clear-button/index.d.ts",
+      "import": "./dist/components/clear-button/index.js"
+    },
+    "./components/clear-button/index.js": {
+      "types": "./dist/components/clear-button/index.d.ts",
+      "import": "./dist/components/clear-button/index.js"
+    },
     "./components/color-handle": {
       "types": "./dist/components/color-handle/index.d.ts",
       "import": "./dist/components/color-handle/index.js"
@@ -512,6 +520,12 @@
       ],
       "components/card/index.js": [
         "dist/components/card/index.d.ts"
+      ],
+      "components/clear-button": [
+        "dist/components/clear-button/index.d.ts"
+      ],
+      "components/clear-button/index.js": [
+        "dist/components/clear-button/index.d.ts"
       ],
       "components/color-handle": [
         "dist/components/color-handle/index.d.ts"
