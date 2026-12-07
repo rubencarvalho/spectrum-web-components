@@ -46,14 +46,7 @@ import styles from './alert-banner.css';
  * </swc-alert-banner>
  *
  * @cssprop --swc-alert-banner-background-color - Background color of the banner. Defaults to the neutral subdued background token, or the informative or negative token for those variants.
- * @cssprop --swc-alert-banner-color - Color of the message text. Defaults to white.
- * @cssprop --swc-alert-banner-min-height - Minimum block size of the banner.
- * @cssprop --swc-alert-banner-max-inline-size - Maximum inline size of the banner.
- * @cssprop --swc-alert-banner-font-size - Font size of the message text.
  * @cssprop --swc-alert-banner-line-height - Line height of the message text. Defaults to a larger value for Chinese, Japanese, and Korean text.
- * @cssprop --swc-alert-banner-icon-size - Size of the status icon.
- * @cssprop --swc-alert-banner-gap - Gap between the status icon and the message.
- * @cssprop --swc-alert-banner-padding-inline-start - Inline-start padding of the banner.
  */
 export class AlertBanner extends AlertBannerBase {
   public static override readonly tagName = 'swc-alert-banner';

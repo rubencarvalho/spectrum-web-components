@@ -34,6 +34,28 @@ export default meta;
 
 // Helpers
 
+const DESCRIPTIONS = {
+  'flex-row-center': 'Centered on both axes. Fills the available width.',
+  'flex-column-center': 'Centered on both axes. Fills the available width.',
+  'grid-place-items': 'Centered in a larger cell. Fills the available width.',
+  'grid-place-content': 'Track sizes to content. Fills the track width.',
+  'flex-row-stretch':
+    'Gray sibling is taller. Fills the remaining width; host keeps its natural height.',
+  'grid-stretch':
+    'Gray sibling is taller. Fills the track width; host keeps its natural height.',
+  'flex-shrink':
+    'Gray sibling is wider than the container. Shrinks and wraps its text.',
+  'grid-narrow-track': 'Track is 40px wide. Fits the track and wraps its text.',
+  'inline-flow':
+    'Placed between lines of text. Breaks onto its own line and fills the container width.',
+} as const;
+
+const LAYOUT_OPTIONS = {
+  descriptions: DESCRIPTIONS,
+  blockSize: '200px',
+  siblingBlockSize: '180px',
+} as const;
+
 const layoutContent = () => html`
   ${layoutContextsLegend}
   ${layoutContexts(
@@ -42,7 +64,7 @@ const layoutContent = () => html`
         A new version is available.
       </swc-alert-banner>
     `,
-    { label: 'Message only' }
+    { ...LAYOUT_OPTIONS, label: 'Message only' }
   )}
   ${layoutContexts(
     html`
@@ -58,7 +80,7 @@ const layoutContent = () => html`
         </swc-button>
       </swc-alert-banner>
     `,
-    { label: 'Dismissible with action' }
+    { ...LAYOUT_OPTIONS, label: 'Dismissible with action' }
   )}
 `;
 

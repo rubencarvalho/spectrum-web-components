@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
+import { expect, fn, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
@@ -209,10 +209,27 @@ export const EscapeTest: Story = {
 
     await step('closes on Escape when dismissible', async () => {
       await ensureDocumentHasFocus(canvasElement);
+      const onClose = fn();
+      banner.addEventListener('swc-close', onClose);
       banner.dispatchEvent(
-        new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
       );
       await waitFor(() => expect(banner.open, 'banner closes').toBe(false));
+      expect(onClose, 'swc-close is dispatched once').toHaveBeenCalledTimes(1);
+    });
+
+    await step('stays open when Escape was already handled', async () => {
+      banner.open = true;
+      await banner.updateComplete;
+      const handled = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      handled.preventDefault();
+      banner.dispatchEvent(handled);
+      await banner.updateComplete;
+      expect(banner.open, 'banner stays open').toBe(true);
     });
   },
 };
@@ -227,7 +244,7 @@ export const EscapeIgnoredTest: Story = {
 
     await step('ignores Escape when not dismissible', async () => {
       banner.dispatchEvent(
-        new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
       );
       await banner.updateComplete;
       expect(banner.open, 'banner stays open').toBe(true);
@@ -243,10 +260,13 @@ export const CloseMethodTest: Story = {
       'swc-alert-banner'
     );
 
-    await step('close() closes the banner', async () => {
+    await step('close() closes the banner without an event', async () => {
+      const onClose = fn();
+      banner.addEventListener('swc-close', onClose);
       banner.close();
       await banner.updateComplete;
       expect(banner.open, 'banner is closed').toBe(false);
+      expect(onClose, 'swc-close is not dispatched').not.toHaveBeenCalled();
     });
   },
 };
