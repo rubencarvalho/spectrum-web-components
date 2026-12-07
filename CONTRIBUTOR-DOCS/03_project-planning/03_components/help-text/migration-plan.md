@@ -65,15 +65,15 @@
 ## TL;DR
 
 - Family: Form fields. `swc-help-text` is a standalone, non-interactive text block for a hint or a negative validation message. Fields that migrated earlier (`swc-text-field`) render their own description and error text in-shadow through `FieldDescriptionMixin`, so they do not depend on this element.
-- Must ship: `variant` (`neutral`, `negative`), `size` (`s`, `m`, `l`, `xl`), `icon`, and `disabled`, with S2 tokens for light, dark, CJK, and forced colors.
+- Must ship: `variant` (`neutral`, `negative`, with an always-on alert icon), `size` (`s`, `m`, `l`, `xl`), and `disabled`, with S2 tokens for light, dark, CJK, and forced colors.
 - Breaking changes proposed: drop the `ManageHelpText` mixin and its `help-text` and `negative-help-text` slots in favor of the field-owned `description` and `error-text` slots (already shipped by `text-field`), swap the validation icon from Alert to AlertTriangle, and drop all `--mod-*` and `--spectrum-*` overrides.
-- The negative variant never relies on color alone: the message text carries the meaning, the optional icon is decorative, and a dev-mode accessibility warning fires for a negative help text without an icon (Q1).
+- The negative variant never relies on color alone: the message text carries the meaning, the icon is decorative and always rendered for the negative variant (Q1).
 - Reuse ladder: `SizedMixin`, `SpectrumElement`, `validateEnum`, `warnIf`, and `swc-icon` are reused (rung 1). `form-fields.css` and `FieldDescriptionMixin` are not applicable to a standalone element (D2, D3), and no new shared primitive is proposed.
 - Not available while drafting: the Figma `S2 / Web` PNG, a component accessibility specification, the Jira list of open gen1 issues, and the Epic number. These are tracked as open questions and are not guessed.
 
 ### Most blocking open questions
 
-- Q1 in [Design](#design): should `icon` stay opt-in (recommended, matches 1st-gen and React Spectrum `showErrorIcon`), or should the negative variant always render the icon? A person must confirm.
+- Q1 in [Design](#design): the `negative` variant always renders the alert icon so it is never shown by color alone, and the `icon` attribute is removed. A person must confirm, because a field that already shows its own error icon would then show two.
 - Q3 in [Design](#design): the Figma `S2 / Web` PNG is missing, so the visual matrix is inferred from Spectrum CSS and React Spectrum S2.
 - Q4 in [Scope and prerequisites](#scope-and-prerequisites): the Epic number and the component accessibility specification are missing.
 
@@ -88,9 +88,9 @@
 
 | Property   | Type                      | Default     | Attribute  | Notes                                                                                                                      |
 | ---------- | ------------------------- | ----------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `icon`     | `boolean`                 | `false`     | `icon`     | Reflected. Shows the alert icon, only when `variant="negative"`.                                                           |
+| `icon`     | removed                   | n/a         | n/a        | Removed. The `negative` variant always shows the alert icon.                                                               |
 | `variant`  | `'neutral' \| 'negative'` | `'neutral'` | `variant`  | Reflected.                                                                                                                 |
-| `size`     | `'s' \| 'm' \| 'l' \| 'xl'` | none      | `size`     | From `SizedMixin` with `noDefaultSize`. A parent field supplies the size.                                                  |
+| `size`     | `'s' \| 'm' \| 'l' \| 'xl'` | `m`      | `size`     | From `SizedMixin`. Defaults to `m`. Set it to match the field.                                                             |
 | `disabled` | none (CSS only)           | n/a         | `disabled` | Not declared on the class. The stylesheet matches `:host([disabled])` and the README documents the attribute.              |
 
 ### Methods
@@ -151,12 +151,12 @@ Proceed independently. Every dependency is already migrated (`icon`, `SizedMixin
 ### Related components and ordering notes
 
 - `text-field` and `radio-group` render their own description and error text in-shadow. They neither use nor need `swc-help-text`.
-- `field-label` (B-03) and `field-group` (B-05) are migrating in parallel. `field-group` may place a `swc-help-text` with `icon` below its items, which is why 1st-gen made `icon` opt-in. This plan does not change those folders.
+- `field-label` (B-03) and `field-group` (B-05) are migrating in parallel. `field-group` may place a `swc-help-text` below its items. A negative help text always shows its icon, so the group should not add a second one. This plan does not change those folders.
 - `form-fields.css` is keyed on `.swc-FormField*` classes emitted by the field mixins and on `:host(:state(disabled))`, so it does not apply to a standalone element. Its size and token choices are mirrored, not imported (D3).
 
 ### User confirmation needed
 
-- Q1: opt-in `icon` versus always-on icon for the negative variant.
+- Q1: always-on icon for the negative variant, with no `icon` attribute.
 - Q2: whether `swc-help-text` may be consumed through a future shared field slot contract, or stays standalone.
 
 ---
@@ -191,14 +191,13 @@ Proceed independently. Every dependency is already migrated (`icon`, `SizedMixin
 
 | #      | What changes                  | 1st-gen behavior                                  | gen2 behavior                                                                                                    | Consumer migration path |
 | ------ | ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| **B7** | Icon is decorative            | Icon rendered without hiding it from AT           | `aria-hidden="true"`. The text carries the meaning. A negative help text without `icon` warns in dev mode (Q1).  | None.                   |
+| **B7** | Icon is decorative            | Icon rendered without hiding it from AT           | `aria-hidden="true"`. The text carries the meaning. The negative variant always renders the icon (Q1).  | None.                   |
 | **B8** | Disabled does not affect name | Color change only                                 | Same. No `aria-disabled`, because the element has no role and the text must stay readable to AT.                 | None.                   |
 
 ### Additive — ships when ready, zero breakage for consumers already on gen2
 
 | #      | What is added                                           | Notes                                                                    |
 | ------ | ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **A1** | Automatic size propagation from a parent field          | Needs a field-to-child contract. Defer to the field migrations (Q2).     |
 | **A2** | Dev warning when `disabled` text is the only message    | Revisit with the accessibility specification.                            |
 
 ---
@@ -213,7 +212,7 @@ Proceed independently. Every dependency is already migrated (`icon`, `SizedMixin
 | ---------- | --------------------------- | ----------- | ---------- | --------------------------------------------------------------------------------------------- |
 | `variant`  | `'neutral' \| 'negative'`   | `'neutral'` | `variant`  | **Confirmed.** Reflected. Invalid values warn in dev mode and render as neutral.              |
 | `size`     | `'s' \| 'm' \| 'l' \| 'xl'` | `'m'`       | `size`     | **Confirmed.** From `SizedMixin`.                                                             |
-| `icon`     | `boolean`                   | `false`     | `icon`     | **Provisional (Q1).** Reflected. Shown only for `variant="negative"`.                         |
+| `icon`     | removed                     | n/a         | n/a        | **Provisional (Q1).** Removed. The `negative` variant always shows the alert icon.            |
 | `disabled` | `boolean`                   | `false`     | `disabled` | **Confirmed.** Reflected. Visual only (D4).                                                   |
 
 #### Visual matrix (gen2)
@@ -236,18 +235,18 @@ Forced colors use `CanvasText`, and `GrayText` when disabled.
 
 #### CSS custom properties (gen2)
 
-No `--mod-*` properties are exposed. Exposed `--swc-*` properties follow the "changes by variant, state, CJK, or forced colors" rule: `--swc-help-text-content-color` (variant, disabled, forced colors), `--swc-help-text-font-size`, `--swc-help-text-line-height` (size and CJK), `--swc-help-text-min-block-size`, and `--swc-help-text-text-to-visual` (size). Each is documented with `@cssprop` on the SWC class.
+No `--mod-*` properties are exposed. Exposed `--swc-*` properties follow the "changes by variant, state, CJK, or forced colors" rule: `--swc-help-text-content-color` (variant, disabled, forced colors), `--swc-help-text-font-size`, `--swc-help-text-line-height` (size and CJK), and `--swc-help-text-text-to-visual` (size). Each is documented with `@cssprop` on the SWC class.
 
 ### Behavioral semantics
 
 - No events, no focus, no keyboard behavior. The element is static text.
-- The icon renders only when `variant="negative"` and `icon` is set.
+- The icon renders whenever `variant="negative"`.
 - `disabled` changes color only and does not change the accessibility tree.
 
 ### Accessibility semantics notes (gen2)
 
 - The host has no role. Text is reachable by browse mode and by `accessible-describedby` from a field.
-- The negative state is conveyed by text, and by the icon when `icon` is set. Color is never the only cue. A dev-mode accessibility warning fires for `variant="negative"` without `icon`, so an author who relies on the color alone gets told.
+- The negative state is conveyed by text and by the always-present icon. Color is never the only cue.
 - No live region is added. A field owns announcement timing, as `FieldDescriptionMixin` does for `error-text`.
 - Disabled text is exempt from the WCAG contrast requirement (1.4.3), but is still exposed to AT.
 - A component accessibility specification does not exist for help text. Q4 tracks it.
@@ -260,7 +259,7 @@ No `--mod-*` properties are exposed. Exposed `--swc-*` properties follow the "ch
 
 | Layer    | Path                                      | Contains                                                                                                                                       |
 | -------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Core** | `gen2/packages/core/components/help-text/` | `HelpText.base.ts`, `HelpText.types.ts`, `index.ts`: `variant`, `size`, `icon`, `disabled`, and validation. No rendering.                     |
+| **Core** | `gen2/packages/core/components/help-text/` | `HelpText.base.ts`, `HelpText.types.ts`, `index.ts`: `variant`, `size`, `disabled`, and validation. No rendering.                     |
 | **SWC**  | `gen2/packages/swc/components/help-text/`  | `HelpText.ts`, `help-text.css`, `swc-help-text.ts`, `index.ts`, stories, tests, MDX, and the migration guide.                                  |
 
 SWC renders the decorative `swc-icon` (with `Icon_AlertTriangle`) and the default slot. `Icon` is listed in `dependencies`.
@@ -295,9 +294,9 @@ No new shared primitive is added.
 ### API
 
 - [x] `HelpText.types.ts`: `HELP_TEXT_VALID_VARIANTS` and `HELP_TEXT_VALID_SIZES`
-- [x] `HelpText.base.ts`: `variant`, `size`, `icon`, `disabled`, and dev validation
+- [x] `HelpText.base.ts`: `variant`, `size`, `disabled`, and dev validation
 - [x] `HelpText.ts`: `@element`, `@since`, `@example`, and `@cssprop` JSDoc
-- [ ] Confirm `icon` semantics (Q1)
+- [ ] Confirm that the negative variant always shows the icon (Q1)
 
 ### Styling
 
@@ -310,13 +309,12 @@ No new shared primitive is added.
 
 - [x] Icon is `aria-hidden`
 - [x] Works with a field's `accessible-describedby`
-- [x] Dev-mode warning for a negative help text without an icon
 
 ### Testing
 
 - [x] Port the 1st-gen tests that still apply
 - [x] Add Playwright `help-text.a11y.spec.ts` with `toMatchAriaSnapshot`
-- [x] Play functions for defaults, variants, sizes, icon, disabled, validation warning, and `accessible-describedby`
+- [x] Play functions for defaults, variants, sizes, negative icon, disabled, validation warning, text wrapping, and `accessible-describedby`
 - [x] VRT for variants, sizes, disabled, text wrapping, and `LayoutContexts`
 
 ### Documentation
@@ -340,7 +338,7 @@ No new shared primitive is added.
 
 | #      | Item                                                                                                                                                                                                                                                       | Blocking? | Status                                                               | Owner                           |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------- | ------------------------------- |
-| **Q1** | Keep `icon` opt-in (1st-gen, and React Spectrum `showErrorIcon`), with a dev-mode accessibility warning when `variant="negative"` has no icon? Or always render the icon for the negative variant and make `icon` a no-op? Recommend opt-in plus warning. | Yes       | Open. Implemented provisionally as opt-in plus warning.              | Design + accessibility reviewer |
+| **Q1** | Always render the icon for the negative variant and remove `icon`, or keep an opt-in `icon` (1st-gen, React Spectrum `showErrorIcon`) plus a dev warning? Implemented always-on, because the acceptance criterion requires icon plus text. | Yes       | Open. Implemented provisionally as always-on. | Design + accessibility reviewer |
 | **Q3** | Figma `S2 / Web` PNG for the Component frame with variants was not provided. The visual matrix is inferred from Spectrum CSS and React Spectrum S2.                                                                                                         | Yes       | Open. Send the PNG to validate the matrix.                           | Design + implementation         |
 
 ### Architecture and behavior
@@ -368,7 +366,7 @@ No new shared primitive is added.
 | D4  | `disabled` is a reflected boolean without `DisabledMixin`.                         | `DisabledMixin` sets `aria-disabled` and handles interaction. The element is not interactive and its text must stay exposed to AT.        |
 | D5  | `size` defaults to `m`.                                                            | React Spectrum S2 defaults to `M`. gen2 has no parent that supplies the size, unlike 1st-gen.                                              |
 | D6  | Icon is `Icon_AlertTriangle`.                                                      | Spectrum 2 swapped the validation icon from Alert. `text-field` uses the same icon.                                                       |
-| D7  | The icon gap uses the `base-gap-*` tokens, and the text and icon offsets are derived with `calc()` from the minimum block size. | The token library has no `text-to-visual-*`, `component-top-to-text-*`, or `help-text-top-to-workflow-icon-*` tokens. `status-light` also uses `base-gap-*` for its gap. |
+| D7  | The icon gap uses the `base-gap-*` tokens. The icon is one line tall (`1lh`) and the block size comes from the text alone, with no `min-block-size`. | The token library has no `text-to-visual-*` or `help-text-top-to-workflow-icon-*` tokens. `status-light` and `form-fields.css` use the same approach. |
 
 ---
 

@@ -29,7 +29,6 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import meta, {
   Accessibility,
   Disabled,
-  Icon,
   Overview,
   Sizes,
   Variants,
@@ -66,10 +65,9 @@ export const OverviewTest: Story = {
       'swc-help-text'
     );
 
-    await step('defaults to neutral, medium, enabled, no icon', async () => {
+    await step('defaults to neutral, medium, enabled', async () => {
       expect(helpText.variant, 'variant').toBe('neutral');
       expect(helpText.size, 'size').toBe('m');
-      expect(helpText.icon, 'icon').toBe(false);
       expect(helpText.disabled, 'disabled').toBe(false);
       expect(
         helpText.shadowRoot?.querySelector('swc-icon'),
@@ -97,16 +95,19 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     const items = await getComponents<HelpText>(canvasElement, 'swc-help-text');
 
-    await step('renders a size class for every size', async () => {
-      for (const item of items) {
-        expect(
-          item.shadowRoot?.querySelector(
-            `.swc-HelpText--size${item.size.toUpperCase()}`
-          ),
-          `size ${item.size} class`
-        ).not.toBeNull();
-      }
+    await step('reflects every size', async () => {
       expect(items.map((item) => item.size)).toEqual(['s', 'm', 'l', 'xl']);
+    });
+
+    await step('grows the font size with each size', async () => {
+      const sizes = items.map((item) =>
+        parseFloat(getComputedStyle(innerText(item)).fontSize)
+      );
+      for (let i = 1; i < sizes.length; i++) {
+        expect(sizes[i], `size ${items[i].size} is larger`).toBeGreaterThan(
+          sizes[i - 1]
+        );
+      }
     });
 
     await step('grows taller with each size', async () => {
@@ -138,40 +139,34 @@ export const VariantsTest: Story = {
       expect(negativeColor, 'negative color differs').not.toBe(neutralColor);
     });
 
-    await step(
-      'negative with icon shows a decorative icon beside the text',
-      async () => {
-        const icon = negative.shadowRoot?.querySelector('swc-icon');
-        expect(icon, 'icon renders').not.toBeNull();
-        expect(
-          icon?.getAttribute('aria-hidden'),
-          'icon is hidden from assistive technology'
-        ).toBe('true');
-        expect(negative.textContent, 'text carries the message').toContain(
-          'Enter a name'
-        );
-      }
-    );
+    await step('negative shows a decorative icon beside the text', async () => {
+      const icon = negative.shadowRoot?.querySelector('swc-icon');
+      expect(icon, 'icon renders').not.toBeNull();
+      expect(
+        icon?.getAttribute('aria-hidden'),
+        'icon is hidden from assistive technology'
+      ).toBe('true');
+      expect(negative.textContent, 'text carries the message').toContain(
+        'Enter a name'
+      );
+    });
   },
 };
 
-export const IconTest: Story = {
-  ...Icon,
+export const NeutralIconTest: Story = {
+  ...Variants,
   play: async ({ canvasElement, step }) => {
-    const [withoutIcon, withIcon] = await getComponents<HelpText>(
+    const [neutral, negative] = await getComponents<HelpText>(
       canvasElement,
       'swc-help-text'
     );
 
-    await step('renders the icon only when `icon` is set', async () => {
-      expect(withoutIcon.shadowRoot?.querySelector('swc-icon')).toBeNull();
-      expect(withIcon.shadowRoot?.querySelector('swc-icon')).not.toBeNull();
-    });
-
-    await step('ignores `icon` on the neutral variant', async () => {
-      withIcon.variant = 'neutral';
-      await withIcon.updateComplete;
-      expect(withIcon.shadowRoot?.querySelector('swc-icon')).toBeNull();
+    await step('shows the icon only for the negative variant', async () => {
+      expect(neutral.shadowRoot?.querySelector('swc-icon')).toBeNull();
+      expect(negative.shadowRoot?.querySelector('swc-icon')).not.toBeNull();
+      negative.variant = 'neutral';
+      await negative.updateComplete;
+      expect(negative.shadowRoot?.querySelector('swc-icon')).toBeNull();
     });
   },
 };
@@ -222,7 +217,6 @@ export const WarningsTest: Story = {
       withWarningSpy(async (warnCalls) => {
         for (const variant of ['neutral', 'negative']) {
           helpText.variant = variant as HelpText['variant'];
-          helpText.icon = true;
           await helpText.updateComplete;
         }
         expect(warnCalls.length, 'no warning').toBe(0);
@@ -231,25 +225,25 @@ export const WarningsTest: Story = {
 
     await step('warns and renders neutral for an invalid variant', () =>
       withWarningSpy(async (warnCalls) => {
-        helpText.icon = false;
         helpText.variant = 'not-a-variant' as unknown as HelpText['variant'];
         await helpText.updateComplete;
         expect(warnCalls.length, 'a warning is emitted').toBeGreaterThan(0);
         expect(String(warnCalls[0]?.[1] || '')).toContain('variant');
         expect(
-          helpText.shadowRoot?.querySelector('.swc-HelpText--neutral'),
-          'renders as neutral'
-        ).not.toBeNull();
+          helpText.shadowRoot?.querySelector('swc-icon'),
+          'renders as neutral, without an icon'
+        ).toBeNull();
       })
     );
 
-    await step('warns for negative without an icon', () =>
+    await step('resets variant when the attribute is removed', () =>
       withWarningSpy(async (warnCalls) => {
-        helpText.variant = 'negative';
-        helpText.icon = false;
+        helpText.setAttribute('variant', 'negative');
         await helpText.updateComplete;
-        expect(warnCalls.length, 'an accessibility warning').toBeGreaterThan(0);
-        expect(String(warnCalls[0]?.[1] || '')).toContain('icon');
+        helpText.removeAttribute('variant');
+        await helpText.updateComplete;
+        expect(helpText.variant, 'back to neutral').toBe('neutral');
+        expect(warnCalls.length, 'no warning').toBe(0);
       })
     );
   },
@@ -283,6 +277,30 @@ export const DescribedByTest: Story = {
 
     await step('the description text includes the error message', () => {
       expect(helpText.textContent?.trim()).toBe('Enter a name to continue.');
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Text wrapping
+// ──────────────────────────────────────────────────────────────
+
+export const TextWrappingTest: Story = {
+  ...Overview,
+  play: async ({ canvasElement, step }) => {
+    const helpText = await getComponent<HelpText>(
+      canvasElement,
+      'swc-help-text'
+    );
+
+    await step('breaks a long unbroken string inside its width', async () => {
+      helpText.style.maxInlineSize = '200px';
+      helpText.textContent = 'a'.repeat(120);
+      await helpText.updateComplete;
+      expect(
+        helpText.scrollWidth,
+        'content does not overflow the host'
+      ).toBeLessThanOrEqual(helpText.clientWidth);
     });
   },
 };

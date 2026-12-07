@@ -43,11 +43,11 @@ const layoutContent = () => html`
   ${layoutContextsLegend}
   ${layoutContexts(
     html`
-      <swc-help-text variant="negative" icon>
+      <swc-help-text variant="negative">
         Enter a name to continue.
       </swc-help-text>
     `,
-    { ...LAYOUT_OPTIONS, label: 'Negative with icon' }
+    { ...LAYOUT_OPTIONS, label: 'Negative' }
   )}
 `;
 

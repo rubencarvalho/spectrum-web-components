@@ -44,14 +44,12 @@ const HELP_TEXT_PROPERTY_CASES: readonly CustomPropertyCase<`--swc-help-text-${s
     { property: '--swc-help-text-content-color', value: 'magenta' },
     { property: '--swc-help-text-font-size', value: '24px' },
     { property: '--swc-help-text-line-height', value: '3' },
-    { property: '--swc-help-text-min-block-size', value: '80px' },
     { property: '--swc-help-text-text-to-visual', value: '40px' },
   ];
 
 const renderPropertyCase = (_: unknown, style?: string) => html`
   <swc-help-text
     variant="negative"
-    icon
     style="max-inline-size: 240px;${style ?? ''}"
   >
     Your password must be at least 12 characters and include a number.

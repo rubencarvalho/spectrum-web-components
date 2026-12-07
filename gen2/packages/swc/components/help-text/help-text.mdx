@@ -12,7 +12,7 @@ import * as HelpTextStories from './stories/help-text.stories';
 A help text consists of:
 
 - **Message**: the text, provided through the default slot
-- **Icon** (optional): an alert icon, shown for the `negative` variant when `icon` is set
+- **Icon** (optional): an alert icon, always shown for the `negative` variant
 
 <Canvas of={HelpTextStories.Anatomy} />
 
@@ -29,17 +29,11 @@ Four sizes are available: small (`s`), medium (`m`), large (`l`), and extra-larg
 Two variants are available:
 
 - **`neutral`**: default variant, for a hint or description
-- **`negative`**: for a validation message
+- **`negative`**: for a validation message, shown in the error color with an alert icon
 
 An invalid `variant` value logs a warning in development and renders as `neutral`.
 
 <Canvas of={HelpTextStories.Variants} />
-
-### Icon
-
-Set `icon` on a `negative` help text to show an alert icon before the message. The icon has no effect on the `neutral` variant.
-
-<Canvas of={HelpTextStories.Icon} />
 
 ## States
 
@@ -75,13 +69,13 @@ The `<swc-help-text>` element implements several accessibility features:
 
 #### Visual accessibility
 
-- The `negative` variant does not rely on color alone. Set `icon` so the message also has an icon.
+- The `negative` variant does not rely on color alone. It always shows an alert icon next to the message.
 - In forced colors mode, the text uses `CanvasText`, and `GrayText` when disabled.
 
 ### Best practices
 
 - Write a hint that stays true while the field is valid, and a validation message that says what to fix.
-- Always set `icon` on a `negative` help text, unless the field already shows its own error icon next to the message. In development, a `negative` help text without `icon` logs an accessibility warning.
+- If the field already shows its own error icon next to the message, check that the field and the help text do not show two icons.
 - Do not use `disabled` to hide a message. Remove the element when the message no longer applies.
 - Keep the message short. Do not put links or other interactive content in the slot.
 

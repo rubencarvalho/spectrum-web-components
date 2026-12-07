@@ -10,6 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
+/* The block size comes from the font size and line height alone. */
+
 :host {
   display: block;
   inline-size: fit-content;
@@ -22,17 +24,12 @@
 }
 
 .swc-HelpText {
-  --_swc-help-text-min-block-size: var(--swc-help-text-min-block-size, token("component-height-100"));
   --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-medium"));
   --_swc-help-text-line-height: var(--swc-help-text-line-height, token("line-height-font-size-100"));
-  --_swc-help-text-icon-size: token("workflow-icon-medium");
-
-  /* Centers a single line of text and the icon within the minimum block size. */
-  --_swc-help-text-text-offset: calc((var(--_swc-help-text-min-block-size) - token("line-height-font-size-100")) / 2);
-  --_swc-help-text-icon-offset: calc((var(--_swc-help-text-min-block-size) - var(--_swc-help-text-icon-size)) / 2);
 
   display: flex;
-  min-block-size: var(--_swc-help-text-min-block-size);
+  gap: var(--_swc-help-text-text-to-visual);
+  align-items: flex-start;
   font-size: var(--swc-help-text-font-size, token("font-size-100"));
   font-style: token("default-font-style");
   font-weight: token("regular-font-weight");
@@ -46,53 +43,46 @@
   }
 }
 
+/* The icon is one line tall so it aligns with the first line of wrapping text. */
 .swc-HelpText-icon {
-  align-self: flex-start;
-  margin-block-start: var(--_swc-help-text-icon-offset);
-  margin-inline-end: var(--_swc-help-text-text-to-visual);
+  --swc-icon-color: var(--swc-help-text-content-color);
+  --swc-icon-inline-size: 1lh;
+  --swc-icon-block-size: 1lh;
+
+  display: flex;
+  flex-shrink: 0;
 }
 
 .swc-HelpText-text {
-  padding-block: var(--_swc-help-text-text-offset);
+  min-inline-size: 0;
+  overflow-wrap: break-word;
 }
 
-.swc-HelpText--sizeS {
-  --_swc-help-text-min-block-size: var(--swc-help-text-min-block-size, token("component-height-75"));
-  --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-small"));
-  --_swc-help-text-line-height: var(--swc-help-text-line-height, token("line-height-font-size-75"));
-  --_swc-help-text-icon-size: token("workflow-icon-small");
-  --_swc-help-text-text-offset: calc((var(--_swc-help-text-min-block-size) - token("line-height-font-size-75")) / 2);
-
-  font-size: var(--swc-help-text-font-size, token("font-size-75"));
+:host([size="s"]) {
+  --swc-help-text-text-to-visual: token("base-gap-small");
+  --swc-help-text-font-size: token("font-size-75");
+  --swc-help-text-line-height: token("line-height-font-size-75");
 }
 
-.swc-HelpText--sizeL {
-  --_swc-help-text-min-block-size: var(--swc-help-text-min-block-size, token("component-height-200"));
-  --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-large"));
-  --_swc-help-text-line-height: var(--swc-help-text-line-height, token("line-height-font-size-200"));
-  --_swc-help-text-icon-size: token("workflow-icon-large");
-  --_swc-help-text-text-offset: calc((var(--_swc-help-text-min-block-size) - token("line-height-font-size-200")) / 2);
-
-  font-size: var(--swc-help-text-font-size, token("font-size-200"));
+:host([size="l"]) {
+  --swc-help-text-text-to-visual: token("base-gap-large");
+  --swc-help-text-font-size: token("font-size-200");
+  --swc-help-text-line-height: token("line-height-font-size-200");
 }
 
-.swc-HelpText--sizeXL {
-  --_swc-help-text-min-block-size: var(--swc-help-text-min-block-size, token("component-height-300"));
-  --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-extra-large"));
-  --_swc-help-text-line-height: var(--swc-help-text-line-height, token("line-height-font-size-300"));
-  --_swc-help-text-icon-size: token("workflow-icon-extra-large");
-  --_swc-help-text-text-offset: calc((var(--_swc-help-text-min-block-size) - token("line-height-font-size-300")) / 2);
-
-  font-size: var(--swc-help-text-font-size, token("font-size-300"));
+:host([size="xl"]) {
+  --swc-help-text-text-to-visual: token("base-gap-extra-large");
+  --swc-help-text-font-size: token("font-size-300");
+  --swc-help-text-line-height: token("line-height-font-size-300");
 }
 
 /* NOTE: `neutral` is the default variant */
-.swc-HelpText--negative {
-  color: var(--swc-help-text-content-color, token("negative-content-color-default"));
+:host([variant="negative"]) {
+  --swc-help-text-content-color: token("negative-content-color-default");
 }
 
-:host([disabled]) .swc-HelpText {
-  color: var(--swc-help-text-content-color, token("disabled-content-color"));
+:host([disabled]) {
+  --swc-help-text-content-color: token("disabled-content-color");
 }
 
 @media (forced-colors: active) {

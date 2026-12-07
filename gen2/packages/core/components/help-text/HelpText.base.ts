@@ -15,9 +15,10 @@ import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  componentDocsHref,
   resolveEnum,
+  stringAttribute,
   validateEnum,
-  warnIf,
 } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
@@ -26,9 +27,6 @@ import {
   type HelpTextSize,
   type HelpTextVariant,
 } from './HelpText.types.js';
-
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-help-text--docs';
 
 /**
  * Help text gives a short hint about a form field, or a message that explains why its value is not valid.
@@ -50,17 +48,15 @@ export abstract class HelpTextBase extends SizedMixin(SpectrumElement, {
 
   /**
    * The variant of the help text. Use `negative` for a validation message.
-   * Invalid values warn in dev mode and render as `neutral`.
+   * The negative variant always shows an alert icon next to the text, so the
+   * message is not shown by color alone. Invalid values warn in dev mode and render as `neutral`.
    */
-  @property({ type: String, reflect: true })
+  @property({
+    type: String,
+    reflect: true,
+    converter: stringAttribute('neutral'),
+  })
   public variant: HelpTextVariant = 'neutral';
-
-  /**
-   * Whether the negative variant shows an alert icon next to the text.
-   * The icon has no effect on the neutral variant.
-   */
-  @property({ type: Boolean, reflect: true })
-  public icon = false;
 
   /**
    * Whether the help text uses the disabled color. This changes appearance
@@ -88,21 +84,8 @@ export abstract class HelpTextBase extends SizedMixin(SpectrumElement, {
       prop: 'variant',
       value: this.variant,
       valid: HELP_TEXT_VALID_VARIANTS,
-      url: DOCS_URL,
+      url: componentDocsHref(this.localName),
     });
-    warnIf(
-      this,
-      this.resolvedVariant === 'negative' && !this.icon,
-      `<${this.localName}> with variant="negative" and no icon relies on its text and color to show the error.`,
-      DOCS_URL,
-      {
-        type: 'accessibility',
-        issues: [
-          'set the `icon` attribute so the error is not shown by color alone, or',
-          'make sure the field already shows its own error icon next to this message.',
-        ],
-      }
-    );
     super.update(changes);
   }
 }

@@ -92,9 +92,7 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: () => html`
-    <swc-help-text variant="negative" icon>
-      Enter a name to continue.
-    </swc-help-text>
+    <swc-help-text variant="negative">Enter a name to continue.</swc-help-text>
   `,
   tags: ['anatomy'],
 };
@@ -118,20 +116,9 @@ export const Variants: Story = {
       template({
         ...args,
         variant,
-        icon: variant === 'negative',
         'default-slot': variantLabels[variant],
       })
     )}
-  `,
-  tags: ['options'],
-};
-
-export const Icon: Story = {
-  render: () => html`
-    <swc-help-text variant="negative">Enter a name to continue.</swc-help-text>
-    <swc-help-text variant="negative" icon>
-      Enter a name to continue.
-    </swc-help-text>
   `,
   tags: ['options'],
 };
@@ -143,7 +130,7 @@ export const Icon: Story = {
 export const Disabled: Story = {
   render: () => html`
     <swc-help-text disabled>Use your legal name.</swc-help-text>
-    <swc-help-text variant="negative" icon disabled>
+    <swc-help-text variant="negative" disabled>
       Enter a name to continue.
     </swc-help-text>
   `,
@@ -156,7 +143,7 @@ export const Disabled: Story = {
 
 export const TextWrapping: Story = {
   render: () => html`
-    <swc-help-text variant="negative" icon style="max-inline-size: 200px">
+    <swc-help-text variant="negative" style="max-inline-size: 200px">
       Your password must be at least 12 characters and include a number.
     </swc-help-text>
   `,
@@ -173,9 +160,10 @@ export const Accessibility: Story = {
     <swc-text-field
       accessible-label="Name"
       accessible-describedby="accessibility-name-help"
+      field-status="invalid"
       value=""
     ></swc-text-field>
-    <swc-help-text id="accessibility-name-help" variant="negative" icon>
+    <swc-help-text id="accessibility-name-help" variant="negative">
       Enter a name to continue.
     </swc-help-text>
   `,

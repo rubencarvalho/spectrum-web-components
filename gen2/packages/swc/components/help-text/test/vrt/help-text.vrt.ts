@@ -47,14 +47,11 @@ const MESSAGES = {
 
 const permutations = HELP_TEXT_VALID_VARIANTS.flatMap((variant) =>
   HELP_TEXT_VALID_SIZES.flatMap((size) =>
-    [false, true].flatMap((disabled) =>
-      (variant === 'negative' ? [false, true] : [false]).map((icon) => ({
-        variant,
-        size,
-        disabled,
-        icon,
-      }))
-    )
+    [false, true].map((disabled) => ({
+      variant,
+      size,
+      disabled,
+    }))
   )
 );
 
@@ -68,14 +65,8 @@ const renderPermutation = ({
   variant,
   size,
   disabled,
-  icon,
 }: (typeof permutations)[number]) => html`
-  <swc-help-text
-    variant=${variant}
-    size=${size}
-    ?icon=${icon}
-    ?disabled=${disabled}
-  >
+  <swc-help-text variant=${variant} size=${size} ?disabled=${disabled}>
     ${MESSAGES[variant]}
   </swc-help-text>
 `;
@@ -87,7 +78,7 @@ const permutationContent = () => html`
   ${row(
     [
       html`
-        <swc-help-text variant="negative" icon style="max-inline-size: 200px">
+        <swc-help-text variant="negative" style="max-inline-size: 200px">
           Your password must be at least 12 characters and include a number.
         </swc-help-text>
       `,
@@ -97,7 +88,7 @@ const permutationContent = () => html`
   ${row(
     CJK_MESSAGES.map(
       ([lang, message]) => html`
-        <swc-help-text variant="negative" icon lang=${lang}>
+        <swc-help-text variant="negative" lang=${lang}>
           ${message}
         </swc-help-text>
       `
