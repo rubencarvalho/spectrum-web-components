@@ -11,8 +11,8 @@ import * as ClearButtonStories from './stories/clear-button.stories';
 
 A clear button consists of:
 
-1. **Button**: native `<button type="button">` with delegated focus; handles pointer and keyboard activation
-2. **Icon**: cross icon (`aria-hidden="true"`); size follows the `size` attribute
+- **Button**: native `<button type="button">` with delegated focus; handles pointer and keyboard activation
+- **Icon**: cross icon (`aria-hidden="true"`); size follows the `size` attribute
 
 <Canvas of={ClearButtonStories.Anatomy} />
 
@@ -33,7 +33,7 @@ Clear buttons come in four sizes to fit various contexts:
 
 Use `static-color` when the clear button needs to sit on top of a photo or colored background. It pins the icon color regardless of the active color theme:
 
-- **`white`**: use on dark color or image backgrounds
+- **`white`**: use on dark color or image backgrounds. The icon and the hover and pressed backgrounds use translucent white tokens.
 
 <Canvas of={ClearButtonStories.StaticColors} />
 

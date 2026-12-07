@@ -41,14 +41,13 @@ import '@adobe/spectrum-wc/components/clear-button/swc-clear-button.js';
 
 ### Removed in Spectrum 2
 
-| Removed                          | Replacement                                                                 |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| `variant="overBackground"`       | `static-color="white"`                                                      |
-| `quiet` attribute                | None. Spectrum 2 state backgrounds are already transparent.                 |
-| `label` attribute                | `accessible-label` attribute                                                |
-| Default slot text                | `accessible-label` attribute. Light DOM text is ignored.                    |
-| `--mod-clear-button-*` overrides | `--swc-clear-button-*` equivalents (see [Styling](#styling))                |
-| Host-level button semantics      | Inner `<button type="button">` with delegated focus. Update DOM assertions. |
+| Removed                          | Replacement                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `variant="overBackground"`       | `static-color="white"`                                                       |
+| `quiet` attribute                | None. Default state backgrounds are transparent. See `static-color="white"`. |
+| `label` attribute                | `accessible-label` attribute                                                 |
+| Default slot text                | `accessible-label` attribute. Light DOM text is ignored.                     |
+| `--mod-clear-button-*` overrides | `--swc-clear-button-*` equivalents (see [Styling](#styling))                 |
 
 ## Update your code
 
@@ -79,9 +78,15 @@ import '@adobe/spectrum-wc/components/clear-button/swc-clear-button.js';
 ></swc-clear-button>
 ```
 
-### 3. Default `size` reflection
+With `static-color="white"`, hover, focus, and pressed states draw a translucent white background. To keep the Spectrum 1 `quiet` look, set the three state backgrounds to transparent:
 
-If you omit `size`, `<swc-clear-button>` reflects **`size="m"`** on the host. Spectrum 1 did not reflect a default attribute, though the visual default was medium. Update DOM selectors or snapshots that assumed no `size` attribute.
+```css
+swc-clear-button[static-color='white'] {
+  --swc-clear-button-background-color-hover: transparent;
+  --swc-clear-button-background-color-focus: transparent;
+  --swc-clear-button-background-color-down: transparent;
+}
+```
 
 ## Accessibility
 
@@ -89,11 +94,11 @@ If you omit `size`, `<swc-clear-button>` reflects **`size="m"`** on the host. Sp
 
 `<swc-clear-button>` draws its own visible `:focus-visible` ring. Spectrum 1 only changed the icon color on focus. If a parent component draws its own focus ring, set `--swc-clear-button-focus-indicator-color: transparent` on the clear button.
 
-Update tests that asserted host-level button semantics or shadow DOM structure from Spectrum 1.
-
 ## Styling
 
 Spectrum 2 exposes reviewed `--swc-clear-button-*` custom properties on `<swc-clear-button>`.
+
+{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
 
 <div
   style={{
@@ -112,6 +117,8 @@ Spectrum 2 exposes reviewed `--swc-clear-button-*` custom properties on `<swc-cl
 </div>
 
 ### Public custom properties
+
+{/* @todo Replace the Description column with the `@cssprop` JSDoc descriptions from `<swc-clear-button>`'s CEM entry once they are added in a follow-up PR. */}
 
 | Custom property                               | Description                               |
 | --------------------------------------------- | ----------------------------------------- |
@@ -150,4 +157,3 @@ Spectrum 2 exposes reviewed `--swc-clear-button-*` custom properties on `<swc-cl
 - [ ] Replace `variant="overBackground"` with `static-color="white"`
 - [ ] Remove `quiet`
 - [ ] Replace `--mod-clear-button-*` overrides with `--swc-clear-button-*` equivalents
-- [ ] Update tests for inner `<button>` semantics and default `size="m"` reflection

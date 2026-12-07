@@ -28,7 +28,7 @@ import styles from './clear-button.css';
  * decorative (`aria-hidden="true"`).
  *
  * @element swc-clear-button
- * @since 2.0.0-beta.2
+ * @since 2.0.0-beta.7
  *
  * @example
  * ```html
@@ -76,7 +76,7 @@ export class ClearButton extends ClearButtonBase {
         type="button"
         @click=${this.handleClick}
         ?disabled=${this.disabled}
-        aria-label=${ifDefined(this.accessibleLabel ?? undefined)}
+        aria-label=${ifDefined(this.accessibleLabel || undefined)}
       >
         <span class="swc-ClearButton-icon" aria-hidden="true">
           <swc-ui-icon icon="cross" size=${this.resolvedSize}></swc-ui-icon>

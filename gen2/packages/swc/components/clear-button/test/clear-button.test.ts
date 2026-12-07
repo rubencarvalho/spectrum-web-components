@@ -446,6 +446,56 @@ export const ValidStaticColorNoWarningTest: Story = {
         expect(warnCalls.length, 'no warnings are emitted').toBe(0);
       })
     );
+
+    await step('does not warn when static-color is removed', () =>
+      withWarningSpy(async (warnCalls) => {
+        clearButton.setAttribute('static-color', 'white');
+        await clearButton.updateComplete;
+        clearButton.removeAttribute('static-color');
+        await clearButton.updateComplete;
+
+        expect(warnCalls.length, 'no warnings are emitted').toBe(0);
+      })
+    );
+  },
+};
+
+export const SizeDimensionsTest: Story = {
+  render: () => html`
+    <swc-clear-button accessible-label="Clear"></swc-clear-button>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const clearButton = await getComponent<ClearButton>(
+      canvasElement,
+      'swc-clear-button'
+    );
+    const internalButton = clearButton.shadowRoot?.querySelector('button');
+    const expected = { s: 24, m: 32, l: 40, xl: 48 } as const;
+
+    for (const [size, px] of Object.entries(expected)) {
+      await step(`size ${size} renders at ${px}px`, async () => {
+        clearButton.size = size as ClearButton['size'];
+        await clearButton.updateComplete;
+        expect(
+          internalButton?.getBoundingClientRect().height,
+          `size ${size} block size`
+        ).toBe(px);
+      });
+    }
+
+    await step('static-color white adopts the static icon color', async () => {
+      clearButton.size = 'm';
+      const before = getComputedStyle(internalButton as Element).color;
+      clearButton.staticColor = 'white';
+      await clearButton.updateComplete;
+      // The color transitions, so wait for it to settle.
+      await waitFor(() =>
+        expect(
+          getComputedStyle(internalButton as Element).color,
+          'static white changes the icon color'
+        ).not.toBe(before)
+      );
+    });
   },
 };
 

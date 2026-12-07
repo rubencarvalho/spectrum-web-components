@@ -30,7 +30,7 @@ import {
  */
 export abstract class ClearButtonBase extends ButtonBase {
   // ──────────────────────
-  //     API ADDITIONS
+  //     SHARED API
   // ──────────────────────
 
   /** @internal */
@@ -44,7 +44,7 @@ export abstract class ClearButtonBase extends ButtonBase {
   public staticColor?: ClearButtonStaticColor;
 
   // ──────────────────────
-  //     A11Y OVERRIDES
+  //     IMPLEMENTATION
   // ──────────────────────
 
   /**
@@ -67,8 +67,8 @@ export abstract class ClearButtonBase extends ButtonBase {
   // ──────────────────────
 
   protected override update(changedProperties: PropertyValues): void {
-    super.update(changedProperties);
-    if (typeof this.staticColor !== 'undefined') {
+    // Lit sets the property to null when the attribute is removed.
+    if (this.staticColor != null) {
       validateEnum(this, {
         prop: 'static-color',
         value: this.staticColor,
@@ -76,5 +76,6 @@ export abstract class ClearButtonBase extends ButtonBase {
         url: this.docsHref,
       });
     }
+    super.update(changedProperties);
   }
 }

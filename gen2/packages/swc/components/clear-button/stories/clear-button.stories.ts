@@ -28,7 +28,7 @@ const { args, argTypes, template } = getStorybookHelpers('swc-clear-button');
 argTypes['static-color'] = {
   ...argTypes['static-color'],
   control: 'select',
-  options: ['', ...CLEAR_BUTTON_STATIC_COLORS],
+  options: [undefined, ...CLEAR_BUTTON_STATIC_COLORS],
   table: {
     ...argTypes['static-color']?.table,
     category: 'attributes',
