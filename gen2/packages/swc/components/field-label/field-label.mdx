@@ -1,0 +1,104 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as FieldLabelStories from './stories/field-label.stories';
+
+<Meta of={FieldLabelStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A field label consists of:
+
+- **Label text** (required), provided through the default slot: text that names the control
+- **Required indicator** (optional): an asterisk that shows when `required` is set, with the visually hidden text `(required)` after it
+
+<Canvas of={FieldLabelStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+Field labels come in four sizes: small (`s`), medium (`m`), large (`l`), and extra large (`xl`). Medium is the default. Use the same size as the control that the label names.
+
+<Canvas of={FieldLabelStories.Sizes} />
+
+### Required
+
+Set `required` to show an asterisk after the label text. The asterisk is decorative. The label also adds the hidden text `(required)`, so the requirement is part of the accessible name and does not depend on the asterisk or its color.
+
+The `required` attribute only changes the label. Set `required` on the control as well, so the browser and the form enforce it.
+
+<Canvas of={FieldLabelStories.Required} />
+
+### Side aligned
+
+Set `side-aligned` to `start` or `end` to place the label beside the control instead of above it. The value sets the alignment of the label text inside its own box. Give the label a width, or place it in a grid or flex column, so that the labels of several fields line up.
+
+<Canvas of={FieldLabelStories.SideAligned} />
+
+## States
+
+### Disabled
+
+Set `disabled` to dim the label so that it matches a disabled control. A disabled label does not move focus to its control when a person clicks it. In forced-colors mode, the label uses the `GrayText` system color.
+
+The `disabled` attribute only changes the label. Set `disabled` on the control as well.
+
+<Canvas of={FieldLabelStories.Disabled} />
+
+## Behaviors
+
+### Name a control
+
+Set `for` to the `id` of the control that the label names. The control must be in the same tree root as the label. The label gives itself an `id` when it has none, and adds that `id` to the `aria-labelledby` attribute of a native control. Other ids in the attribute stay. The label removes its `id` again when `for` changes or the label leaves the page.
+
+When a person clicks the label, focus moves to the control. The click does not activate the control, so a checkbox does not toggle. Call `preventDefault()` on the click to stop the focus move.
+
+<Canvas of={FieldLabelStories.ForNativeControl} />
+
+### Name a field component
+
+A gen2 field, such as `<swc-text-field>`, has an `accessibleLabelledby` property. When the target has that property, the label adds its `id` to `accessibleLabelledby` instead of the attribute.
+
+A gen2 field also has a `label` slot that renders its own visible label. Use that slot when it is enough. Use `<swc-field-label>` when the label must sit apart from the field, for example in a grid of labels.
+
+<Canvas of={FieldLabelStories.ForFieldComponent} />
+
+## Accessibility
+
+### Features
+
+The `<swc-field-label>` element implements several accessibility features:
+
+#### ARIA implementation
+
+1. **Accessible name**: the label text names the control that `for` points at, through `aria-labelledby` (or `accessibleLabelledby` on a gen2 field)
+2. **Required state in text**: `required` adds the hidden text `(required)` to the accessible name. The asterisk is `aria-hidden`
+3. **No role**: the label has no ARIA role of its own and is not focusable
+
+#### Keyboard
+
+- The label adds no tab stop. Tab moves between controls
+- A click on the label moves focus to its control, unless the label is disabled
+
+#### Visual accessibility
+
+- The requirement shows as an asterisk and as text for assistive technology, so it does not rely on color
+- The disabled label uses the Spectrum disabled color, and `GrayText` in forced-colors mode
+
+### Best practices
+
+- Give every control a label. Set `for` to the control's `id`
+- Set `required` on both the label and the control
+- Keep label text short and specific. Do not put the word "required" in the label text
+- Set `disabled` on both the label and the control
+- Use the same `size` for the label and the control
+- Do not use a label as a heading or as help text. Use a description for help text
+
+The `(required)` text is in English. Screen readers can announce the requirement twice when the control also has `aria-required`.
+
+<Canvas of={FieldLabelStories.Accessibility} />
+
+<DocsFooter />
