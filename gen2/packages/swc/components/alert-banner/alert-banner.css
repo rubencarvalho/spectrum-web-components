@@ -87,7 +87,7 @@
 }
 
 ::slotted([slot="action"]) {
-  margin-block: token("spacing-100");
+  margin-block: token("spacing-200");
   margin-inline: auto var(--_swc-alert-banner-edge-spacing);
 }
 
@@ -96,7 +96,7 @@
   display: flex;
   align-items: center;
   align-self: flex-start;
-  margin-block-start: token("spacing-100");
+  margin-block-start: token("spacing-200");
   margin-inline: token("spacing-100");
 }
 
