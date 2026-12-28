@@ -31,12 +31,8 @@ import { ResizeController } from '@lit-labs/observers/resize-controller.js';
 
 import { ActionButton } from '@adobe/spectrum-wc/components/action-button/ActionButton.js';
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
-import {
-  DragAndDropController,
-} from '@adobe/spectrum-wc-core/controllers/drag-and-drop-controller/index.js';
-import {
-  FocusgroupNavigationController,
-} from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
+import { DragAndDropController } from '@adobe/spectrum-wc-core/controllers/drag-and-drop-controller/index.js';
+import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
   deepContains,

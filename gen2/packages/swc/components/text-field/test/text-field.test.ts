@@ -1462,13 +1462,18 @@ export const RestorableStateTest: Story = {
         expect(isRestorable(call), 'state is kept for restore').toBe(true);
       });
 
-      await step('a password value is submitted but not restorable', async () => {
-        field.type = 'password';
-        const call = await lastCall();
-        expect(call[0], 'the value is still submitted').toBe(field.value);
-        expect(isRestorable(call), 'no state is kept for restore').toBe(false);
-        field.type = 'text';
-      });
+      await step(
+        'a password value is submitted but not restorable',
+        async () => {
+          field.type = 'password';
+          const call = await lastCall();
+          expect(call[0], 'the value is still submitted').toBe(field.value);
+          expect(isRestorable(call), 'no state is kept for restore').toBe(
+            false
+          );
+          field.type = 'text';
+        }
+      );
 
       await step(
         'a value with autocomplete="off" is submitted but not restorable',
