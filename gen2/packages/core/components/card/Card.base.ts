@@ -171,6 +171,11 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
   public override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.handleSurfaceClick);
+    // `updated()` only wires the keydown listener when `selectable` changes,
+    // which does not happen when the card is moved or re-attached.
+    if (this.selectable) {
+      this.addEventListener('keydown', this.handleSelectableKeydown);
+    }
   }
 
   public override disconnectedCallback(): void {
@@ -365,16 +370,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
     ) {
       return;
     }
-    const path = event.composedPath();
-    const precedingPath = path.slice(0, path.indexOf(this));
-    const actionsSlot = this.getActionsSlotElement();
-    const hitInteractiveTarget =
-      // The actions slot is always excluded, since it's contractually
-      // for interactive content regardless of whether a control reflects
-      // focusability correctly.
-      (actionsSlot && precedingPath.includes(actionsSlot)) ||
-      precedingPath.some(CardBase.isFocusable);
-    if (hitInteractiveTarget) {
+    if (this.hitInteractiveTarget(event)) {
       return;
     }
     if (this.titleAsLink) {
@@ -394,9 +390,33 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
    * target.
    */
   protected readonly handleSelectableKeydown = (event: KeyboardEvent): void => {
-    if (event.code === 'Enter' || event.code === 'Space') {
-      event.preventDefault();
-      this.handleSurfaceClick(event);
+    if (event.code !== 'Enter' && event.code !== 'Space') {
+      return;
     }
+    // A key pressed in a nested control belongs to that control. Cancelling
+    // it here would stop a nested button from activating, a link from
+    // navigating, and a space from being typed into an input.
+    if (this.hitInteractiveTarget(event)) {
+      return;
+    }
+    event.preventDefault();
+    this.handleSurfaceClick(event);
   };
+
+  /**
+   * Whether an event started on interactive content inside the card, as
+   * opposed to the card surface itself.
+   */
+  private hitInteractiveTarget(event: Event): boolean {
+    const path = event.composedPath();
+    const precedingPath = path.slice(0, path.indexOf(this));
+    const actionsSlot = this.getActionsSlotElement();
+    return (
+      // The actions slot is always excluded, since it's contractually
+      // for interactive content regardless of whether a control reflects
+      // focusability correctly.
+      (actionsSlot !== null && precedingPath.includes(actionsSlot)) ||
+      precedingPath.some(CardBase.isFocusable)
+    );
+  }
 }

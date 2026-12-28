@@ -699,6 +699,117 @@ export const SelectableActivationTest: Story = {
   },
 };
 
+export const SelectableNestedKeydownTest: Story = {
+  render: () => html`
+    <swc-card selectable>
+      <swc-action-button slot="actions" accessible-label="Edit">
+        Edit
+      </swc-action-button>
+      <input slot="description" aria-label="Notes" />
+    </swc-card>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const card = await getComponent<Card>(canvasElement, 'swc-card');
+    let dispatched = false;
+    card.addEventListener(SWC_CARD_CLICK_EVENT, () => {
+      dispatched = true;
+    });
+
+    const pressKey = (target: Element, code: string): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', {
+        code,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    await step(
+      'leaves Enter and Space on a control in the actions slot alone',
+      async () => {
+        const actionButton = card.querySelector('swc-action-button')!;
+        await customElements.whenDefined('swc-action-button');
+        const innerButton = actionButton.shadowRoot!.querySelector('button')!;
+
+        for (const code of ['Enter', 'Space']) {
+          dispatched = false;
+          const event = pressKey(innerButton, code);
+          expect(
+            event.defaultPrevented,
+            `${code} on a nested button keeps its default action`
+          ).toBe(false);
+          expect(
+            dispatched,
+            `${code} on a nested button does not activate the card`
+          ).toBe(false);
+        }
+      }
+    );
+
+    await step('leaves Space in a nested text input alone', async () => {
+      dispatched = false;
+      const input = card.querySelector('input')!;
+      const event = pressKey(input, 'Space');
+      expect(
+        event.defaultPrevented,
+        'Space in a nested input keeps its default action'
+      ).toBe(false);
+      expect(
+        dispatched,
+        'Space in a nested input does not activate the card'
+      ).toBe(false);
+    });
+
+    await step('still activates and cancels on the card itself', async () => {
+      dispatched = false;
+      const event = pressKey(card, 'Space');
+      expect(
+        event.defaultPrevented,
+        'Space on the card is cancelled so the page does not scroll'
+      ).toBe(true);
+      expect(dispatched, 'Space on the card activates it').toBe(true);
+    });
+  },
+};
+
+export const SelectableReconnectTest: Story = {
+  render: () => html`
+    <swc-card selectable></swc-card>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const card = await getComponent<Card>(canvasElement, 'swc-card');
+    let dispatched = false;
+    card.addEventListener(SWC_CARD_CLICK_EVENT, () => {
+      dispatched = true;
+    });
+
+    await step(
+      'keeps keyboard activation after the card is moved in the DOM',
+      async () => {
+        const parent = card.parentElement!;
+        card.remove();
+        parent.appendChild(card);
+        await card.updateComplete;
+
+        card.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            code: 'Enter',
+            bubbles: true,
+            composed: true,
+          })
+        );
+
+        expect(
+          dispatched,
+          `${SWC_CARD_CLICK_EVENT} dispatched on Enter after a reconnect`
+        ).toBe(true);
+      }
+    );
+  },
+};
+
 export const InteractiveTargetFilteringTest: Story = {
   render: () => html`
     <swc-card selectable></swc-card>
