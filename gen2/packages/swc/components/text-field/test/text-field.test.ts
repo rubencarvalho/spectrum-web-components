@@ -1426,6 +1426,67 @@ InputEventFormStateTest.storyName = 'Form state during input events';
 // TEST: Form state restoration
 // ──────────────────────────────────────────────────────────────
 
+// The browser keeps a form control's restorable state for back/forward
+// navigation and session restore. Native password inputs, and inputs with
+// `autocomplete="off"`, are left out of it; the custom element has to opt out
+// itself by passing `null` as the state.
+export const RestorableStateTest: Story = {
+  ...FormParticipationTest,
+  play: async ({ canvasElement, step }) => {
+    const field = await getComponent<TextField>(
+      canvasElement,
+      'swc-text-field'
+    );
+    const original = ElementInternals.prototype.setFormValue;
+    const calls: unknown[][] = [];
+    ElementInternals.prototype.setFormValue = function (
+      this: ElementInternals,
+      ...args: Parameters<ElementInternals['setFormValue']>
+    ): void {
+      calls.push(args);
+      return original.apply(this, args);
+    };
+    const lastCall = async (): Promise<unknown[]> => {
+      calls.length = 0;
+      field.value = `value-${Math.random()}`;
+      await field.updateComplete;
+      return calls[calls.length - 1];
+    };
+    const isRestorable = (call: unknown[]): boolean =>
+      call.length < 2 || call[1] !== null;
+
+    try {
+      await step('a text value is restorable', async () => {
+        const call = await lastCall();
+        expect(call[0], 'the value is submitted').toBe(field.value);
+        expect(isRestorable(call), 'state is kept for restore').toBe(true);
+      });
+
+      await step('a password value is submitted but not restorable', async () => {
+        field.type = 'password';
+        const call = await lastCall();
+        expect(call[0], 'the value is still submitted').toBe(field.value);
+        expect(isRestorable(call), 'no state is kept for restore').toBe(false);
+        field.type = 'text';
+      });
+
+      await step(
+        'a value with autocomplete="off" is submitted but not restorable',
+        async () => {
+          field.autocomplete = 'off';
+          const call = await lastCall();
+          expect(call[0], 'the value is still submitted').toBe(field.value);
+          expect(isRestorable(call), 'no state is kept for restore').toBe(
+            false
+          );
+        }
+      );
+    } finally {
+      ElementInternals.prototype.setFormValue = original;
+    }
+  },
+};
+
 export const FormStateRestoreTest: Story = {
   ...FormParticipationTest,
   play: async ({ canvasElement, step }) => {
