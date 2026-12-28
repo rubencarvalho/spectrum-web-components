@@ -36,6 +36,13 @@ export interface HoverControllerHost extends ReactiveElement {
   readonly disabled: boolean;
 
   /**
+   * Whether the host is currently open. Optional. When provided, the
+   * controller uses it to notice that the host closed by other means (for
+   * example Escape), so it no longer treats that open as its own.
+   */
+  readonly open?: boolean;
+
+  /**
    * Asks the host to open. The host owns its visibility state and is the single
    * source of truth; the controller never drives the Popover API directly. Must
    * be idempotent — calling it while already open is a no-op.
@@ -130,6 +137,12 @@ export class HoverController implements ReactiveController {
   private hasFocusOpen = false;
 
   /**
+   * True while the host is open because this controller asked for it (hover
+   * or focus), as opposed to the consumer setting `open` directly.
+   */
+  private openedByController = false;
+
+  /**
    * Set by `pointerdown` on the trigger and cleared asynchronously after `focusin`
    * fires. The async reset ensures the flag is still `true` when `focusin` arrives
    * synchronously later in the same click event sequence.
@@ -181,11 +194,17 @@ export class HoverController implements ReactiveController {
     this.clearWarmupTimer();
     this.hasFocusOpen = false;
     this.hadPointerdown = false;
+    this.openedByController = false;
     this.isGuardActive = false;
   }
 
   /** Re-evaluates `disabled` and `manual` guards whenever the host updates. */
   public hostUpdated(): void {
+    // The host closed by other means, so the open is no longer ours.
+    if (this.host.open === false) {
+      this.openedByController = false;
+    }
+
     const guardNowActive = this.host.disabled || this.host.manual;
     if (guardNowActive === this.isGuardActive) {
       return;
@@ -199,7 +218,12 @@ export class HoverController implements ReactiveController {
       this.hasFocusOpen = false;
       this.hadPointerdown = false;
       this.unwireBridge();
-      this.callHidePopover();
+      // `disabled` always closes the host. `manual` hands visibility to the
+      // consumer, so it only closes an open this controller made itself;
+      // closing unconditionally would undo `manual` and `open` set together.
+      if (this.host.disabled || this.openedByController) {
+        this.callHidePopover();
+      }
     } else {
       this.wireTarget();
     }
@@ -266,12 +290,14 @@ export class HoverController implements ReactiveController {
     // The host owns visibility state and reconciles the Popover API itself, so
     // requestOpen() is idempotent — no :popover-open guard needed here.
     this.host.requestOpen();
+    this.openedByController = true;
     this.wireBridge();
   }
 
   private callHidePopover(): void {
     // requestClose() is idempotent, so no :popover-open guard is needed here.
     this.host.requestClose();
+    this.openedByController = false;
     this.unwireBridge();
   }
 
