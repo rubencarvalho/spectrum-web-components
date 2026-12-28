@@ -158,6 +158,38 @@ export class ActionButton extends PendingMixin(ButtonBase) {
     super.attributeChangedCallback(name, old, value);
   }
 
+  /**
+   * `aria-haspopup` and `aria-expanded` never stay on the host, so removing
+   * one fires no `attributeChangedCallback`. Clear the forwarded value here so
+   * `removeAttribute()`, and a template binding that renders `nothing`, take
+   * the attribute off the internal button as well.
+   *
+   * @internal
+   */
+  public override removeAttribute(name: string): void {
+    this.clearForwardedAria(name);
+    super.removeAttribute(name);
+  }
+
+  /** @internal */
+  public override toggleAttribute(name: string, force?: boolean): boolean {
+    if (force === false) {
+      this.clearForwardedAria(name);
+    }
+    return super.toggleAttribute(name, force);
+  }
+
+  private clearForwardedAria(name: string): void {
+    if (this._ariaForwardingInProgress) {
+      return;
+    }
+    if (name === 'aria-haspopup') {
+      this._ariaHasPopup = undefined;
+    } else if (name === 'aria-expanded') {
+      this._ariaExpanded = undefined;
+    }
+  }
+
   // ───────────────────
   //     API ADDITIONS
   // ───────────────────

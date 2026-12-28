@@ -364,6 +364,53 @@ export const AriaPassthroughTest: Story = {
   },
 };
 
+export const AriaPassthroughRemovalTest: Story = {
+  render: () => html`
+    <swc-action-button>Open menu</swc-action-button>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const button = await getComponent<ActionButton>(
+      canvasElement,
+      'swc-action-button'
+    );
+    const internalButton = button.renderRoot.querySelector('button');
+
+    for (const [name, value] of [
+      ['aria-expanded', 'true'],
+      ['aria-haspopup', 'menu'],
+    ]) {
+      await step(`clears forwarded ${name} with removeAttribute`, async () => {
+        button.setAttribute(name, value);
+        await button.updateComplete;
+        expect(internalButton?.getAttribute(name), `${name} forwarded`).toBe(
+          value
+        );
+
+        button.removeAttribute(name);
+        await button.updateComplete;
+
+        expect(
+          internalButton?.hasAttribute(name),
+          `${name} is cleared from the internal button`
+        ).toBe(false);
+      });
+
+      await step(`clears forwarded ${name} with toggleAttribute`, async () => {
+        button.setAttribute(name, value);
+        await button.updateComplete;
+
+        button.toggleAttribute(name, false);
+        await button.updateComplete;
+
+        expect(
+          internalButton?.hasAttribute(name),
+          `${name} is cleared from the internal button`
+        ).toBe(false);
+      });
+    }
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // SECTION 3: Slots
 // ──────────────────────────────────────────────────────────────
