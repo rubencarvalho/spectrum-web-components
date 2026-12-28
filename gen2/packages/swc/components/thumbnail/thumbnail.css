@@ -114,8 +114,10 @@
   object-fit: cover;
 }
 
+/* Browsers do not paint `box-shadow` in forced colors mode, so the inset
+   shadow border disappears there. Draw a real border instead. */
 @media (forced-colors: active) {
   .swc-Thumbnail::before {
-    --_swc-thumbnail-border-color: CanvasText;
+    border: token("border-width-100") solid CanvasText;
   }
 }
