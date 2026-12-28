@@ -10,9 +10,23 @@
  * governing permissions and limitations under the License.
  */
 
-import { describe, expect, it } from 'vitest';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { deriveBlock, deriveCSS, transformSelector } from './index.js';
+import {
+  deriveBlock,
+  deriveCSS,
+  globalElementCSS,
+  transformSelector,
+} from './index.js';
 
 // ── deriveBlock ──────────────────────────────────────────────────────────────
 
@@ -531,5 +545,52 @@ describe('deriveCSS — selector transformation', () => {
       'swc-Button'
     );
     expect(result).toContain('token("gray-800")');
+  });
+});
+
+// ── globalElementCSS: file header ───────────────────────────────────────────
+
+describe('globalElementCSS: copyright year', () => {
+  let root;
+  let outputPath;
+
+  const generate = () => {
+    globalElementCSS({ elements: [{ component: 'sample' }] }).configResolved({
+      root,
+    });
+    return readFileSync(outputPath, 'utf-8');
+  };
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'global-elements-css-'));
+    mkdirSync(join(root, 'components', 'sample'), { recursive: true });
+    writeFileSync(
+      join(root, 'components', 'sample', 'sample.css'),
+      ':host { display: block; }'
+    );
+    outputPath = join(root, 'stylesheets', 'global', 'global-sample.css');
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('stamps the current year on a file it creates', () => {
+    expect(generate()).toContain(
+      `Copyright ${new Date().getFullYear()} Adobe.`
+    );
+  });
+
+  it('keeps the year of a file that already exists', () => {
+    mkdirSync(join(root, 'stylesheets', 'global'), { recursive: true });
+    writeFileSync(
+      outputPath,
+      '/**\n * Copyright 2020 Adobe. All rights reserved.\n */\n'
+    );
+
+    const output = generate();
+
+    expect(output).toContain('Copyright 2020 Adobe.');
+    expect(output).toContain('.swc-Sample');
   });
 });

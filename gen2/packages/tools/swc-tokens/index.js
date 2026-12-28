@@ -20,6 +20,7 @@ import prettier from 'prettier';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import { resolveCopyrightYear } from './src/copyright-year.js';
 import { allTokenData, generateCSS } from './src/tokens.js';
 import { generateTypographyCssFile } from './src/typography.js';
 
@@ -85,7 +86,9 @@ const log = debug && createLogger(`./${debugFile}`);
 if (outputType === 'tokens') {
   const prettierConfig = await prettier.resolveConfig(process.cwd());
 
-  const css = await generateCSS(prefix, log);
+  const css = await generateCSS(prefix, log, {
+    copyrightYear: resolveCopyrightYear(out),
+  });
   const formattedCss = await prettier.format(css, {
     ...prettierConfig,
     parser: 'css',
