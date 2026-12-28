@@ -2271,9 +2271,39 @@ export const UniqueValueNoWarningTest: Story = {
       expect(
         warnCalls.some(
           ([, message]) =>
-            typeof message === 'string' && message.includes('share the value')
+            typeof message === 'string' &&
+            (message.includes('share the value') ||
+              message.includes('has no "value"'))
         )
       ).toBe(false);
+      group.parentElement?.remove();
+    });
+  },
+};
+
+export const MissingValueWarningTest: Story = {
+  play: async () => {
+    await withWarningSpy(async (warnCalls) => {
+      const group = await fixture<RadioGroup>(html`
+        <swc-radio-group>
+          <span slot="label">Shipping method</span>
+          <swc-radio value="standard">
+            <span slot="label">Standard</span>
+          </swc-radio>
+          <swc-radio>
+            <span slot="label">Express</span>
+          </swc-radio>
+        </swc-radio-group>
+      `);
+
+      // The console deduplicates repeats; the spy sees one per group sync.
+      expect(
+        warnCalls.some(
+          ([, message]) =>
+            typeof message === 'string' && message.includes('has no "value"')
+        ),
+        'warns about the radio that cannot be selected'
+      ).toBe(true);
       group.parentElement?.remove();
     });
   },
