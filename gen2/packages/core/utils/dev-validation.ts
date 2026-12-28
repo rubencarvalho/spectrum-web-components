@@ -10,6 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
+import type { SWCWarningOptions } from '@adobe/spectrum-wc-core/types/index.js';
+
 /**
  * The single place "warn in development" lives: the `DEBUG` gate plus the
  * `window.__swc.warn` call. Every public helper below computes its own

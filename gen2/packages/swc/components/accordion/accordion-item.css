@@ -254,3 +254,14 @@
     }
   }
 }
+
+/* ── Forced colors ──────────────────────────────────────────────────
+   The disabled content token is replaced by the system text color, so a
+   disabled header would look the same as an enabled one. */
+
+@media (forced-colors: active) {
+  .swc-AccordionItem:has(.swc-AccordionItem-header[aria-disabled="true"]),
+  .swc-AccordionItem:has(.swc-AccordionItem-header[aria-disabled="true"]:hover) {
+    --_swc-accordion-item-header-text-color: GrayText;
+  }
+}

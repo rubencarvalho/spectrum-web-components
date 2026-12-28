@@ -1664,3 +1664,154 @@ export const TriggerAriaTest: Story = {
     );
   },
 };
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Trigger wiring survives a disconnect and reconnect
+// ──────────────────────────────────────────────────────────────
+
+// Frameworks move elements (keyed lists, portals, drag and drop) by removing
+// and re-adding them. Disconnecting unwires the trigger, so reconnecting has
+// to resolve it again even though no property changed.
+export const ReconnectRewiresTriggerTest: Story = {
+  render: () => html`
+    <button id="reconnect-trigger">Trigger</button>
+    <div id="reconnect-home">
+      <swc-popover for="reconnect-trigger">Popover content</swc-popover>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
+    const trigger = canvasElement.querySelector(
+      '#reconnect-trigger'
+    ) as HTMLButtonElement;
+    const home = canvasElement.querySelector('#reconnect-home') as HTMLElement;
+    await popover.updateComplete;
+
+    await step('removing the popover clears its trigger ARIA', () => {
+      popover.remove();
+      expect(
+        trigger.hasAttribute('aria-expanded'),
+        'aria-expanded is cleared while the popover is detached'
+      ).toBe(false);
+    });
+
+    await step('re-adding the popover restores its trigger ARIA', async () => {
+      home.append(popover);
+      await popover.updateComplete;
+      expect(trigger.getAttribute('aria-expanded'), 'aria-expanded').toBe(
+        'false'
+      );
+      expect(trigger.getAttribute('aria-haspopup'), 'aria-haspopup').toBe(
+        'dialog'
+      );
+    });
+
+    await step('the trigger opens the re-added popover', async () => {
+      await userEvent.click(trigger);
+      await popover.updateComplete;
+      expect(popover.open, 'open after a click on the trigger').toBe(true);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+      popover.open = false;
+      await popover.updateComplete;
+    });
+  },
+};
+
+export const RemovedWhileOpenTest: Story = {
+  render: () => html`
+    <button id="removed-open-trigger">Trigger</button>
+    <div id="removed-open-home">
+      <swc-popover for="removed-open-trigger">Popover content</swc-popover>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
+    const trigger = canvasElement.querySelector(
+      '#removed-open-trigger'
+    ) as HTMLButtonElement;
+    const home = canvasElement.querySelector(
+      '#removed-open-home'
+    ) as HTMLElement;
+    await popover.updateComplete;
+
+    await step('a popover removed while open comes back shown', async () => {
+      popover.open = true;
+      await popover.updateComplete;
+      const surface = popover.renderRoot.querySelector('[popover]');
+      await waitFor(() =>
+        expect(surface?.matches(':popover-open'), 'shown').toBe(true)
+      );
+
+      popover.remove();
+      home.append(popover);
+      await popover.updateComplete;
+
+      expect(popover.open, 'open is unchanged by the move').toBe(true);
+      await waitFor(() =>
+        expect(
+          surface?.matches(':popover-open'),
+          'the surface is shown again, matching open'
+        ).toBe(true)
+      );
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+      popover.open = false;
+      await popover.updateComplete;
+    });
+  },
+};
+
+export const ModalRemovedWhileOpenTest: Story = {
+  render: () => html`
+    <button id="modal-removed-trigger">Trigger</button>
+    <div id="modal-removed-home">
+      <swc-popover
+        for="modal-removed-trigger"
+        modal
+        accessible-label="Settings"
+      >
+        Popover content
+      </swc-popover>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
+    const home = canvasElement.querySelector(
+      '#modal-removed-home'
+    ) as HTMLElement;
+    await popover.updateComplete;
+
+    await step(
+      'a modal popover removed while open comes back modal',
+      async () => {
+        popover.open = true;
+        await popover.updateComplete;
+        const dialog = popover.renderRoot.querySelector(
+          'dialog'
+        ) as HTMLDialogElement;
+        expect(dialog.matches(':modal'), 'modal before the move').toBe(true);
+
+        let closeEvents = 0;
+        popover.addEventListener('swc-close', () => closeEvents++);
+
+        popover.remove();
+        home.append(popover);
+        await popover.updateComplete;
+
+        expect(popover.open, 'open is unchanged by the move').toBe(true);
+        expect(
+          dialog.matches(':modal'),
+          'the dialog is modal again, matching open'
+        ).toBe(true);
+        expect(closeEvents, 'the move is not reported as a close').toBe(0);
+
+        popover.open = false;
+        await popover.updateComplete;
+        expect(dialog.open, 'the dialog closes normally afterwards').toBe(
+          false
+        );
+      }
+    );
+  },
+};

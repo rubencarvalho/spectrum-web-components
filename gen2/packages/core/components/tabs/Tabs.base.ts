@@ -16,7 +16,7 @@ import {
   focusgroupNavigationActiveChange,
   type FocusgroupNavigationActiveChangeDetail,
   FocusgroupNavigationController,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
+} from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
   resolveEnum,
@@ -252,6 +252,11 @@ export abstract class TabsBase extends SpectrumElement {
       return;
     }
     const tab = activeElement as TabLike;
+    // The event bubbles and is composed, so a `swc-tabs` nested in one of this
+    // element's panels reports its own tabs here too. Only react to our tabs.
+    if (!this._tabs.includes(tab)) {
+      return;
+    }
     if (tab.disabled) {
       return;
     }
@@ -371,6 +376,24 @@ export abstract class TabsBase extends SpectrumElement {
     if (!applyDefault) {
       this.selected = previous;
     }
+  }
+
+  /**
+   * Finds this element's own panel for a tab id. Only direct children are
+   * considered, so a panel of a nested `swc-tabs` that reuses the id is never
+   * matched, and the id is compared as a string, so it may contain any
+   * character.
+   */
+  private findOwnPanel(tabId: string): TabPanelLike | null {
+    for (const child of this.children) {
+      if (
+        child.getAttribute('role') === 'tabpanel' &&
+        child.getAttribute('tab-id') === tabId
+      ) {
+        return child as TabPanelLike;
+      }
+    }
+    return null;
   }
 
   /**
@@ -585,8 +608,14 @@ export abstract class TabsBase extends SpectrumElement {
         ':scope > [selected]'
       ) as TabLike | null;
 
-      if (selectedChild) {
-        this.selectTarget(selectedChild);
+      // Adopt a selection declared on a child tab. This is initial state, not
+      // a user action, so it sets `selected` directly instead of going through
+      // `selectTarget()`: no `change` event, and no sync against a tab list
+      // that the first `slotchange` has not filled yet.
+      const declaredId =
+        selectedChild?.tabId || selectedChild?.getAttribute('tab-id');
+      if (declaredId) {
+        this.selected = declaredId;
       }
     }
 
@@ -599,18 +628,14 @@ export abstract class TabsBase extends SpectrumElement {
 
       const previousValue = changes.get('selected') as string | undefined;
       if (previousValue) {
-        const previous = this.querySelector(
-          `[role="tabpanel"][tab-id="${previousValue}"]`
-        ) as TabPanelLike | null;
+        const previous = this.findOwnPanel(previousValue);
 
         if (previous) {
           previous.selected = false;
         }
       }
 
-      const next = this.querySelector(
-        `[role="tabpanel"][tab-id="${this.selected}"]`
-      ) as TabPanelLike | null;
+      const next = this.findOwnPanel(this.selected);
 
       if (next) {
         next.selected = true;

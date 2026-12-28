@@ -721,10 +721,19 @@ export abstract class RadioGroupBase extends SizedMixin(
     }
   }
 
-  private warnDuplicateValues(): void {
+  private warnItemValues(): void {
     const seen = new Set<string>();
     for (const item of this.assignedItems()) {
       if (!item.value) {
+        // Selection is matched by value, and an empty `selected` means no
+        // selection, so this radio could never be checked.
+        warnIf(
+          this,
+          true,
+          `<${item.localName}> has no "value", so it cannot be selected. Give every radio in <${this.localName}> a unique "value".`,
+          DOCS_URL,
+          { type: 'api', issues: ['value'] }
+        );
         continue;
       }
       warnIf(
@@ -755,7 +764,7 @@ export abstract class RadioGroupBase extends SizedMixin(
     this.sizePropagation.propagate();
     this.emphasizedPropagation.propagate();
     this.syncDisabledState();
-    this.warnDuplicateValues();
+    this.warnItemValues();
     this.syncItemPositions();
     this.navigation.refresh();
     this.syncCheckedState();

@@ -13,13 +13,13 @@
 import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import {
-  FocusgroupNavigationController,
   PlacementController,
   type PlacementOptions,
-  SlotAttributePropagationController,
-  TriggerPressController,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
+} from '@adobe/spectrum-wc-core/controllers/placement-controller/index.js';
+import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers/slot-attribute-propagation-controller/index.js';
+import { TriggerPressController } from '@adobe/spectrum-wc-core/controllers/trigger-press-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {

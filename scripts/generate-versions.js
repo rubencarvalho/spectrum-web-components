@@ -16,6 +16,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { resolveCopyrightYear } from './copyright-year.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
@@ -30,14 +32,22 @@ const targetGeneration = args.has('--gen=gen2')
 const runCheck = args.has('--check');
 
 // Read copyright header from linters/HEADER.js
-const COPYRIGHT_HEADER = fs
+const COPYRIGHT_HEADER_TEMPLATE = fs
   .readFileSync(path.join(root, 'linters/HEADER.js'), 'utf-8')
-  .trim()
-  .replace(YEAR_PLACEHOLDER, CURRENT_YEAR);
+  .trim();
 
-function getGeneratedContent(packageJsonPath, generationName, coreVersion) {
+function getGeneratedContent(
+  packageJsonPath,
+  generationName,
+  coreVersion,
+  copyrightYear
+) {
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
   const version = pkg.version;
+  const COPYRIGHT_HEADER = COPYRIGHT_HEADER_TEMPLATE.replace(
+    YEAR_PLACEHOLDER,
+    copyrightYear
+  );
 
   const coreVersionBlock =
     generationName === '1st-gen'
@@ -75,10 +85,16 @@ function generateVersion(packageJsonPath, outputPath, options = {}) {
   const { generationName, coreVersion } = options;
 
   try {
+    // An existing file keeps its copyright year, so a year rollover alone
+    // never makes a generated file out of date.
+    const existingFile = fs.existsSync(outputPath)
+      ? fs.readFileSync(outputPath, 'utf-8')
+      : undefined;
     const content = getGeneratedContent(
       packageJsonPath,
       generationName,
-      coreVersion
+      coreVersion,
+      resolveCopyrightYear(existingFile, CURRENT_YEAR)
     );
 
     if (runCheck) {

@@ -1095,6 +1095,80 @@ export const ManualPreventsHoverTest: Story = {
   },
 };
 
+export const ManualOpenAtMountTest: Story = {
+  render: () => html`
+    <swc-button id="tt-manual-open-trigger">Save</swc-button>
+    <swc-tooltip for="tt-manual-open-trigger" manual open placement="top">
+      Manual tooltip
+    </swc-tooltip>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step('shows a tooltip declared with `manual open`', async () => {
+      await tooltip.updateComplete;
+      expect(tooltip.open, 'open is kept in manual mode').toBe(true);
+      await waitFor(() =>
+        expect(
+          tooltip.matches(':popover-open'),
+          'the tooltip is on screen'
+        ).toBe(true)
+      );
+    });
+  },
+};
+
+export const ManualAndOpenSameTickTest: Story = {
+  render: () => html`
+    <swc-button id="tt-manual-tick-trigger">Save</swc-button>
+    <swc-tooltip for="tt-manual-tick-trigger" delay="0" placement="top">
+      Manual tooltip
+    </swc-tooltip>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#tt-manual-tick-trigger'
+    ) as Button;
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step(
+      'keeps `open` when `manual` and `open` are set together',
+      async () => {
+        tooltip.manual = true;
+        tooltip.open = true;
+        await tooltip.updateComplete;
+        await tooltip.updateComplete;
+
+        expect(tooltip.open, 'open survives turning manual on').toBe(true);
+
+        tooltip.open = false;
+        tooltip.manual = false;
+        await tooltip.updateComplete;
+      }
+    );
+
+    await step(
+      'still closes a hover-opened tooltip when `manual` turns on',
+      async () => {
+        trigger.dispatchEvent(
+          new PointerEvent('pointerenter', { bubbles: false, composed: true })
+        );
+        await tooltip.updateComplete;
+        expect(tooltip.open, 'hover opened the tooltip').toBe(true);
+
+        tooltip.manual = true;
+        await tooltip.updateComplete;
+        await tooltip.updateComplete;
+
+        expect(
+          tooltip.open,
+          'a tooltip the pointer opened closes once manual takes over'
+        ).toBe(false);
+      }
+    );
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // TEST: PlacementController integration
 // ──────────────────────────────────────────────────────────────

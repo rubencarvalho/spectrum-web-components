@@ -79,6 +79,34 @@ export const ValidatesColorStrings: Story = {
   },
 };
 
+export const ParsesPercentageRgb: Story = {
+  render: noRender,
+  play: async () => {
+    const colorController = createController();
+
+    const withAlpha = colorController.validateColorString(
+      'rgba(50%, 25%, 75%, 0.5)'
+    );
+    expect(withAlpha.isValid, 'rgba() with percentages is valid').toBe(true);
+    expect(
+      withAlpha.coords,
+      'rgba() percentages are fractions of 100, not of 255'
+    ).toEqual([0.5, 0.25, 0.75]);
+    expect(withAlpha.alpha).toBe(0.5);
+
+    const full = colorController.validateColorString('rgb(100%, 0%, 100%)');
+    expect(full.isValid, 'rgb() accepts 100%').toBe(true);
+    expect(full.coords, 'rgb() reads 100% as full intensity').toEqual([
+      1, 0, 1,
+    ]);
+
+    const fullWithAlpha = colorController.validateColorString(
+      'rgba(100%, 100%, 0%, 1)'
+    );
+    expect(fullWithAlpha.coords).toEqual([1, 1, 0]);
+  },
+};
+
 export const SetsColor: Story = {
   render: noRender,
   play: async () => {

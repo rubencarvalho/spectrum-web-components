@@ -107,8 +107,9 @@ const RGB_REG_EXP_ARRAY = [
   /^rgb\(\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*\)$/i, // rgb(r g b)
 
   // Percentage values
-  /rgb\(\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*\)/i, // rgb(r%, g%, b%)
-  /rgba\(\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(\d*\.?\d+)\s*\)/i, // rgba(r%, g%, b%, a)
+  // The `%` sits inside each capture so the channel is read as a percentage.
+  /rgb\(\s*((?:100|[0-9]{1,2})%)\s*,\s*((?:100|[0-9]{1,2})%)\s*,\s*((?:100|[0-9]{1,2})%)\s*\)/i, // rgb(r%, g%, b%)
+  /rgba\(\s*((?:100|[0-9]{1,2})%)\s*,\s*((?:100|[0-9]{1,2})%)\s*,\s*((?:100|[0-9]{1,2})%)\s*,\s*(\d*\.?\d+)\s*\)/i, // rgba(r%, g%, b%, a)
 ] as const;
 
 // HSL color formats

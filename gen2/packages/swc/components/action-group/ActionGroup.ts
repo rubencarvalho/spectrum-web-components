@@ -17,7 +17,7 @@ import {
   ActionGroupBase,
   type ActionGroupStaticColor,
 } from '@adobe/spectrum-wc-core/components/action-group';
-import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/index.js';
+import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils';
 
 import styles from './action-group.css';

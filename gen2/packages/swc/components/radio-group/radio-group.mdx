@@ -77,7 +77,7 @@ The `emphasized` attribute applies to every item and draws the checked item's co
 
 ### Selection
 
-The `selected` attribute holds the `value` of the checked item. It is empty by default, so no item is selected until the user chooses one or you set `selected`. Give every item a unique `value`. Items that share a value can't be told apart, and a dev-mode warning flags them.
+The `selected` attribute holds the `value` of the checked item. It is empty by default, so no item is selected until the user chooses one or you set `selected`. Give every item a unique `value`. Items that share a value can't be told apart, and an item without a value can't be selected; a dev-mode warning flags both.
 
 On first render, an item with `checked` takes precedence over `selected`. If more than one item is checked, the first one wins and a dev-mode warning is logged. After that, set `selected` on the group to change the selection in code. The group controls each item's `checked`, so setting `checked` on an item directly, or adding a checked item with a different value, logs a dev-mode warning. The group overwrites that `checked` the next time it updates the selection.
 
@@ -168,7 +168,7 @@ With `field-status="readonly"`, these keys move focus without changing the selec
 - **Group name**: the browser announces one name, in the order `accessible-labelledby`, `accessible-label`, then the slotted label. See [Labelling](#labelling).
 - **Group description**: the slotted `description`, or the `error-text` while invalid, is associated through `aria-describedby`. An `accessible-describedby` reference is combined with it rather than replacing it. Error text is not a live region.
 - **Item name**: an item's label and description together form its accessible name.
-- **Dev-mode warnings**: the console warns when a group has no accessible name, sets both `accessible-label` and `accessible-labelledby`, references an `id` that does not exist, or has `aria-label` or `aria-labelledby` set on the host. It also warns about duplicate item values, more than one initially checked item, `swc-radio` used outside `swc-radio-group`, and unsupported attribute values.
+- **Dev-mode warnings**: the console warns when a group has no accessible name, sets both `accessible-label` and `accessible-labelledby`, references an `id` that does not exist, or has `aria-label` or `aria-labelledby` set on the host. It also warns about missing or duplicate item values, more than one initially checked item, `swc-radio` used outside `swc-radio-group`, and unsupported attribute values.
 
 ### Best practices
 

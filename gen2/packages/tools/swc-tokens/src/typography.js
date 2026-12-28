@@ -15,6 +15,8 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'path';
 
+import { resolveCopyrightYear } from './copyright-year.js';
+
 const require = createRequire(import.meta.url);
 
 /**
@@ -553,11 +555,12 @@ export async function generateTypographyCssString(options = {}) {
     cjkBaseOverridesByVariant = CJK_OVERRIDES,
     selectorAliases = SELECTOR_ALIASES,
     debug,
+    copyrightYear = new Date().getFullYear(),
   } = options;
   const tokens = await loadTypographyJson(variants);
 
   let out = `/**
- * Copyright ${new Date().getFullYear()} Adobe. All rights reserved.
+ * Copyright ${copyrightYear} Adobe. All rights reserved.
  * This file is licensed to you under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License. You may obtain a copy
  * of the License at http://www.apache.org/licenses/LICENSE-2.0
@@ -859,9 +862,13 @@ export async function generateTypographyCssFile(options = {}) {
   const { outFile = 'stylesheets/typography-base.css', cwd = process.cwd() } =
     options;
 
-  const css = await generateTypographyCssString(options);
-
   const fullPath = path.isAbsolute(outFile) ? outFile : path.join(cwd, outFile);
+
+  // An existing file keeps its copyright year.
+  const css = await generateTypographyCssString({
+    copyrightYear: resolveCopyrightYear(fullPath),
+    ...options,
+  });
 
   await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
   await fs.promises.writeFile(fullPath, css, 'utf8');

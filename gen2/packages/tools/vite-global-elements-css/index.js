@@ -41,12 +41,30 @@ function isAriaAttr(attrName) {
 
 // ── File header ─────────────────────────────────────────────────────────────
 
+const COPYRIGHT_YEAR_PATTERN = /Copyright (\d{4}) Adobe/;
+
+/**
+ * Picks the copyright year for a derived file. An existing file keeps the year
+ * it was first written in, so regenerating in a later year leaves an otherwise
+ * unchanged file untouched.
+ *
+ * @param {string} outputPath - Absolute path of the derived file.
+ * @returns {number} The year to put in the file header.
+ */
+function resolveCopyrightYear(outputPath) {
+  const existing = existsSync(outputPath)
+    ? readFileSync(outputPath, 'utf-8')
+    : '';
+  const match = existing.match(COPYRIGHT_YEAR_PATTERN);
+  return match ? Number(match[1]) : new Date().getFullYear();
+}
+
 /**
  * @param {string} sourcePath - Path relative to project root.
+ * @param {number} year - Copyright year for the header.
  * @returns {string} The generated file header comment.
  */
-function makeHeader(sourcePath) {
-  const year = new Date().getFullYear();
+function makeHeader(sourcePath, year) {
   return (
     '/**\n' +
     ` * Copyright ${year} Adobe. All rights reserved.\n` +
@@ -580,7 +598,11 @@ function generateEntry(entry, projectRoot) {
   const sourcePath = relative(projectRoot, src);
 
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, makeHeader(sourcePath) + derived, 'utf-8');
+  writeFileSync(
+    out,
+    makeHeader(sourcePath, resolveCopyrightYear(out)) + derived,
+    'utf-8'
+  );
 }
 
 // ── Vite plugin ─────────────────────────────────────────────────────────────

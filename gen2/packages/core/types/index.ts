@@ -11,3 +11,10 @@
  */
 
 export { FIELD_STATUSES, type FieldStatus } from './field-status.js';
+export type {
+  BrandedSWCWarningID,
+  ElementLocalName,
+  SWCWarningOptions,
+  WarningLevel,
+  WarningType,
+} from './warnings.js';

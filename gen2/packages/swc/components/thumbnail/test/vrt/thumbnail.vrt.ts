@@ -109,7 +109,8 @@ export const Permutations: Story = {
   parameters: vrtParameters,
 };
 
-// thumbnail.css switches the inset border to `CanvasText` under forced-colors.
+// thumbnail.css swaps the inset shadow border for a real `CanvasText` border
+// under forced-colors, where browsers do not paint `box-shadow`.
 export const ForcedColors: Story = {
   render: () =>
     theme(

@@ -124,6 +124,109 @@ export const AccessibleLabelTest: Story = {
   },
 };
 
+export const AuthorAriaLabelPreservedTest: Story = {
+  render: () => html`
+    <swc-action-group aria-label="Edit actions">
+      <swc-action-button>Cut</swc-action-button>
+      <swc-action-button>Copy</swc-action-button>
+    </swc-action-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<ActionGroup>(
+      canvasElement,
+      'swc-action-group'
+    );
+
+    await step('keeps an aria-label the author set on the host', async () => {
+      await group.updateComplete;
+      expect(
+        group.getAttribute('aria-label'),
+        'author aria-label survives the first render'
+      ).toBe('Edit actions');
+    });
+  },
+};
+
+export const ChildAriaDisabledPreservedTest: Story = {
+  render: () => html`
+    <swc-action-group>
+      <swc-action-button>Cut</swc-action-button>
+      <swc-action-button aria-disabled="true">Copy</swc-action-button>
+      <swc-action-button>Paste</swc-action-button>
+    </swc-action-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<ActionGroup>(
+      canvasElement,
+      'swc-action-group'
+    );
+    const [cut, copy, paste] = Array.from(
+      canvasElement.querySelectorAll<ActionButton>('swc-action-button')
+    );
+
+    await step(
+      "keeps a child's own aria-disabled through the first render",
+      async () => {
+        await group.updateComplete;
+        expect(
+          copy.getAttribute('aria-disabled'),
+          'child keeps its own aria-disabled'
+        ).toBe('true');
+        expect(
+          cut.hasAttribute('aria-disabled'),
+          'other children are untouched'
+        ).toBe(false);
+      }
+    );
+
+    await step(
+      "keeps a child's own aria-disabled when the group is re-enabled",
+      async () => {
+        group.disabled = true;
+        await group.updateComplete;
+        expect(cut.getAttribute('aria-disabled'), 'cut disabled by group').toBe(
+          'true'
+        );
+
+        group.disabled = false;
+        await group.updateComplete;
+
+        expect(
+          cut.hasAttribute('aria-disabled'),
+          'group releases the children it disabled'
+        ).toBe(false);
+        expect(
+          paste.hasAttribute('aria-disabled'),
+          'group releases the children it disabled'
+        ).toBe(false);
+        expect(
+          copy.getAttribute('aria-disabled'),
+          'child keeps its own aria-disabled'
+        ).toBe('true');
+      }
+    );
+
+    await step(
+      'releases a child that leaves the group while it is disabled',
+      async () => {
+        group.disabled = true;
+        await group.updateComplete;
+        expect(paste.getAttribute('aria-disabled'), 'paste disabled').toBe(
+          'true'
+        );
+
+        paste.remove();
+        await new Promise((r) => requestAnimationFrame(r));
+
+        expect(
+          paste.hasAttribute('aria-disabled'),
+          'a removed child is no longer marked disabled by the group'
+        ).toBe(false);
+      }
+    );
+  },
+};
+
 export const OrientationMutationTest: Story = {
   render: () => html`
     <swc-action-group>

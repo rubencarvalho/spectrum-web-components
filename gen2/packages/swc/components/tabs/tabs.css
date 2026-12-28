@@ -63,6 +63,12 @@
   padding-inline-start: token("base-padding-horizontal-medium");
 }
 
+/* Disabled: scoped to the tab list so the visible panel's content stays usable.
+   Declared here, ahead of the more specific tab list rules below. */
+:host([disabled]) .tablist {
+  pointer-events: none;
+}
+
 :host([direction="vertical"][density="compact"]) .tablist {
   --_swc-tabs-gap: token("tab-gap-horizontal-medium");
 }
@@ -99,10 +105,6 @@
 }
 
 /* ── Disabled state ────────────────────────────────────── */
-
-:host([disabled]) {
-  pointer-events: none;
-}
 
 :host([disabled]) ::slotted(swc-tab) {
   --swc-tab-text-color: token("disabled-content-color");

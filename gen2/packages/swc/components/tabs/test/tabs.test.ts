@@ -2544,3 +2544,178 @@ export const DependenciesTest: Story = {
     });
   },
 };
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Selection declared on a child tab
+// ──────────────────────────────────────────────────────────────
+
+let childSelectedMountChangeCount = 0;
+const countChildSelectedMountChange = (): void => {
+  childSelectedMountChangeCount += 1;
+};
+
+export const ChildSelectedAttributeTest: Story = {
+  render: () => {
+    childSelectedMountChangeCount = 0;
+    return html`
+      <swc-tabs
+        accessible-label="Child selected test"
+        @change=${countChildSelectedMountChange}
+      >
+        <swc-tab tab-id="a">Tab A</swc-tab>
+        <swc-tab tab-id="b" selected>Tab B</swc-tab>
+        <swc-tab-panel tab-id="a"><p>Panel A</p></swc-tab-panel>
+        <swc-tab-panel tab-id="b"><p>Panel B</p></swc-tab-panel>
+      </swc-tabs>
+    `;
+  },
+  play: async ({ canvasElement, step }) => {
+    const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
+    const tabB = canvasElement.querySelector('swc-tab[tab-id="b"]') as Tab;
+    const panelB = canvasElement.querySelector(
+      'swc-tab-panel[tab-id="b"]'
+    ) as TabPanel;
+
+    await step('adopts the tab that declares `selected`', async () => {
+      await waitFor(() =>
+        expect(tabB.selected, 'declared tab is selected').toBe(true)
+      );
+      expect(tabs.selected, 'container selection follows the child').toBe('b');
+      expect(panelB.selected, 'matching panel is shown').toBe(true);
+    });
+
+    await step('does not dispatch `change` while mounting', async () => {
+      expect(
+        childSelectedMountChangeCount,
+        'no change event for the declared initial selection'
+      ).toBe(0);
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Nested tabs
+// ──────────────────────────────────────────────────────────────
+
+export const NestedTabsTest: Story = {
+  render: () => html`
+    <swc-tabs id="outer" selected="1" accessible-label="Outer tabs">
+      <swc-tab tab-id="1">Outer 1</swc-tab>
+      <swc-tab tab-id="2">Outer 2</swc-tab>
+      <swc-tab-panel tab-id="1">
+        <swc-tabs id="inner" selected="1" accessible-label="Inner tabs">
+          <swc-tab tab-id="1">Inner 1</swc-tab>
+          <swc-tab tab-id="2">Inner 2</swc-tab>
+          <swc-tab-panel tab-id="1"><p>Inner panel 1</p></swc-tab-panel>
+          <swc-tab-panel tab-id="2"><p>Inner panel 2</p></swc-tab-panel>
+        </swc-tabs>
+      </swc-tab-panel>
+      <swc-tab-panel tab-id="2"><p>Outer panel 2</p></swc-tab-panel>
+    </swc-tabs>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const outer = await getComponent<Tabs>(canvasElement, '#outer');
+    const inner = await getComponent<Tabs>(canvasElement, '#inner');
+    const outerPanels = Array.from(
+      outer.querySelectorAll<TabPanel>(':scope > swc-tab-panel')
+    );
+    const innerPanels = Array.from(
+      inner.querySelectorAll<TabPanel>(':scope > swc-tab-panel')
+    );
+
+    await step(
+      'selecting an inner tab leaves the outer tabs alone',
+      async () => {
+        let outerChanges = 0;
+        outer.addEventListener('change', () => {
+          outerChanges += 1;
+        });
+
+        const innerTab2 = inner.querySelector(
+          ':scope > swc-tab[tab-id="2"]'
+        ) as Tab;
+        innerTab2.focus();
+        innerTab2.click();
+        await inner.updateComplete;
+        await outer.updateComplete;
+
+        expect(inner.selected, 'inner selection moved').toBe('2');
+        expect(outer.selected, 'outer selection unchanged').toBe('1');
+        expect(outerChanges, 'outer tabs dispatched no change').toBe(0);
+        expect(outerPanels[0].selected, 'outer panel 1 still shown').toBe(true);
+      }
+    );
+
+    await step(
+      'selecting an outer tab shows its own panel, not an inner panel with the same id',
+      async () => {
+        inner.selected = '1';
+        await inner.updateComplete;
+
+        outer.selected = '2';
+        await outer.updateComplete;
+
+        expect(outerPanels[1].selected, 'outer panel 2 is shown').toBe(true);
+        expect(outerPanels[0].selected, 'outer panel 1 is hidden').toBe(false);
+        expect(
+          innerPanels[1].selected,
+          'inner panel 2 is untouched by the outer selection'
+        ).toBe(false);
+      }
+    );
+  },
+};
+
+export const SelectedIdWithSelectorCharactersTest: Story = {
+  render: () => html`
+    <swc-tabs selected="plain" accessible-label="Selector characters test">
+      <swc-tab tab-id="plain">Plain</swc-tab>
+      <swc-tab tab-id='say "hi"'>Quoted</swc-tab>
+      <swc-tab-panel tab-id="plain"><p>Plain panel</p></swc-tab-panel>
+      <swc-tab-panel tab-id='say "hi"'><p>Quoted panel</p></swc-tab-panel>
+    </swc-tabs>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
+    const panels = Array.from(tabs.querySelectorAll<TabPanel>('swc-tab-panel'));
+
+    await step('selects a tab whose id contains a quote', async () => {
+      tabs.selected = 'say "hi"';
+      await tabs.updateComplete;
+
+      expect(panels[1].selected, 'quoted panel is shown').toBe(true);
+      expect(panels[0].selected, 'plain panel is hidden').toBe(false);
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Disabled tabs leave the panel interactive
+// ──────────────────────────────────────────────────────────────
+
+export const DisabledPanelPointerEventsTest: Story = {
+  render: () => html`
+    <swc-tabs selected="1" disabled accessible-label="Disabled pointer test">
+      <swc-tab tab-id="1">Tab 1</swc-tab>
+      <swc-tab tab-id="2">Tab 2</swc-tab>
+      <swc-tab-panel tab-id="1"><a href="#details">Details</a></swc-tab-panel>
+      <swc-tab-panel tab-id="2"><p>Panel 2</p></swc-tab-panel>
+    </swc-tabs>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
+    const tab = tabs.querySelector('swc-tab') as Tab;
+    const link = tabs.querySelector('a') as HTMLAnchorElement;
+
+    await step('blocks pointer input on the tab list only', async () => {
+      expect(
+        getComputedStyle(tab).pointerEvents,
+        'tabs ignore the pointer while disabled'
+      ).toBe('none');
+      expect(
+        getComputedStyle(link).pointerEvents,
+        'panel content still takes pointer input'
+      ).not.toBe('none');
+    });
+  },
+};

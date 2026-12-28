@@ -207,13 +207,19 @@
  * the end of the file so they take precedence over consumer overrides.
  */
 @media (forced-colors: active) {
-  .swc-LinearProgress-track {
+  /* The `:host([static-color])` selectors match the specificity of the
+   * static color rules above, so the system colors also win there. The
+   * track opts out of forced color adjustment, so without them a static
+   * color would paint as authored and could vanish against the page. */
+  .swc-LinearProgress-track,
+  :host([static-color]) .swc-LinearProgress-track {
     background: ButtonFace;
     border: 1px solid ButtonText;
     forced-color-adjust: none;
   }
 
-  .swc-LinearProgress-fill {
+  .swc-LinearProgress-fill,
+  :host([static-color]) .swc-LinearProgress-fill {
     background: ButtonText;
   }
 }

@@ -392,8 +392,26 @@ export abstract class TextFieldBase extends SizedMixin(
 
   /** @internal */
   protected syncFormState(): void {
-    this.fieldAssoc.setValue(this.effectiveDisabled ? null : this.value);
+    this.syncFormValue();
     this.syncValidity();
+  }
+
+  /**
+   * Pushes the current value into the form; excludes it entirely when
+   * disabled.
+   *
+   * The browser stores a form control's state to restore it on back/forward
+   * navigation and session restore. Native inputs leave passwords and
+   * `autocomplete="off"` values out of that; passing `null` as the state does
+   * the same here, while the value is still submitted.
+   */
+  private syncFormValue(): void {
+    const value = this.effectiveDisabled ? null : this.value;
+    if (this.type === 'password' || this.autocomplete === 'off') {
+      this.fieldAssoc.setValue(value, null);
+    } else {
+      this.fieldAssoc.setValue(value);
+    }
   }
 
   private syncValidity(): void {
@@ -456,7 +474,6 @@ export abstract class TextFieldBase extends SizedMixin(
     }
     this.fieldAssoc.syncDisabledState();
     super.update(changedProperties);
-    // Push the current value into the form; exclude it entirely when disabled.
-    this.fieldAssoc.setValue(this.effectiveDisabled ? null : this.value);
+    this.syncFormValue();
   }
 }
