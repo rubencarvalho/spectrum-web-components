@@ -149,6 +149,12 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
   protected managedChildren!: HTMLElement[];
 
   /**
+   * The children this group marked `aria-disabled`, as opposed to children
+   * that carry the attribute on their own.
+   */
+  private readonly groupDisabledChildren = new Set<HTMLElement>();
+
+  /**
    * Focuses the first enabled child in the group.
    *
    * The SWC concrete class overrides this with `FocusgroupNavigationController`,
@@ -172,6 +178,7 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
    * `super.handleSlotchange()` and then propagate visual attributes.
    */
   protected handleSlotchange(): void {
+    this.releaseRemovedChildren();
     if (this.disabled) {
       this.propagateDisabledToChildren();
     }
@@ -195,10 +202,13 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
 
+    // Only remove what this element set. On the first update the previous
+    // value is `undefined`, so an `aria-label` or `aria-disabled` the author
+    // wrote on the host, or on a child, is left alone.
     if (changed.has('accessibleLabel')) {
       if (this.accessibleLabel) {
         this.setAttribute('aria-label', this.accessibleLabel);
-      } else {
+      } else if (changed.get('accessibleLabel')) {
         this.removeAttribute('aria-label');
       }
     }
@@ -206,10 +216,11 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
     if (changed.has('disabled')) {
       if (this.disabled) {
         this.setAttribute('aria-disabled', 'true');
-      } else {
+        this.propagateDisabledToChildren();
+      } else if (changed.get('disabled')) {
         this.removeAttribute('aria-disabled');
+        this.propagateDisabledToChildren();
       }
-      this.propagateDisabledToChildren();
     }
   }
 
@@ -223,9 +234,32 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
     // apply disabled appearance via :host([aria-disabled="true"]) CSS.
     for (const child of this.managedChildren ?? []) {
       if (this.disabled) {
-        child.setAttribute('aria-disabled', 'true');
-      } else {
+        // A child that is already `aria-disabled` set it itself; leave it out
+        // of the set so re-enabling the group does not clear it.
+        if (child.getAttribute('aria-disabled') !== 'true') {
+          child.setAttribute('aria-disabled', 'true');
+          this.groupDisabledChildren.add(child);
+        }
+      } else if (this.groupDisabledChildren.has(child)) {
         child.removeAttribute('aria-disabled');
+      }
+    }
+
+    if (!this.disabled) {
+      this.groupDisabledChildren.clear();
+    }
+  }
+
+  /**
+   * Clears `aria-disabled` from children the group disabled that are no
+   * longer slotted, so a control moved out of a disabled group works again.
+   */
+  private releaseRemovedChildren(): void {
+    const current = new Set(this.managedChildren ?? []);
+    for (const child of this.groupDisabledChildren) {
+      if (!current.has(child)) {
+        child.removeAttribute('aria-disabled');
+        this.groupDisabledChildren.delete(child);
       }
     }
   }
