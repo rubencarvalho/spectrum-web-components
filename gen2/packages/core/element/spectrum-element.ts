@@ -12,6 +12,12 @@
 
 import { LitElement } from 'lit';
 
+import type {
+  BrandedSWCWarningID,
+  WarningLevel,
+  WarningType,
+} from '@adobe/spectrum-wc-core/types/index.js';
+
 import { defineElement } from './define-element.js';
 import { ScopedRenderMixin } from './scoped-registry.js';
 import { coreVersion, version } from './version.js';

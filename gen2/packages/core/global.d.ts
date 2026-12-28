@@ -10,16 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-type ElementLocalName = string;
-type WarningType = 'default' | 'accessibility' | 'api';
-type WarningLevel = 'default' | 'low' | 'medium' | 'high' | 'deprecation';
-type SWCWarningOptions = {
-  type?: WarningType;
-  level?: WarningLevel;
-  issues?: string[];
-};
-type BrandedSWCWarningID =
-  `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`;
+// The warning types are exported from `types/warnings.ts`. They are not
+// declared as globals here, so source files have to import them and the
+// published declarations resolve for consumers, who do not get this file.
 
 /**
  * ARIA element-reflection properties (IDRef-free associations). Not yet in the
@@ -45,12 +38,21 @@ interface Window {
       element: HTMLElement | undefined,
       message: string,
       url: string,
-      options?: SWCWarningOptions
+      options?: import('./types/warnings.js').SWCWarningOptions
     ): void;
-    issuedWarnings: Set<BrandedSWCWarningID>;
-    ignoreWarningTypes: Record<WarningType, boolean>;
-    ignoreWarningLevels: Record<WarningLevel, boolean>;
-    ignoreWarningLocalNames: Record<ElementLocalName, boolean>;
+    issuedWarnings: Set<import('./types/warnings.js').BrandedSWCWarningID>;
+    ignoreWarningTypes: Record<
+      import('./types/warnings.js').WarningType,
+      boolean
+    >;
+    ignoreWarningLevels: Record<
+      import('./types/warnings.js').WarningLevel,
+      boolean
+    >;
+    ignoreWarningLocalNames: Record<
+      import('./types/warnings.js').ElementLocalName,
+      boolean
+    >;
     verbose?: boolean;
   };
 }

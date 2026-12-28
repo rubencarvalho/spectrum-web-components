@@ -2550,6 +2550,9 @@ export const DependenciesTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 let childSelectedMountChangeCount = 0;
+const countChildSelectedMountChange = (): void => {
+  childSelectedMountChangeCount += 1;
+};
 
 export const ChildSelectedAttributeTest: Story = {
   render: () => {
@@ -2557,9 +2560,7 @@ export const ChildSelectedAttributeTest: Story = {
     return html`
       <swc-tabs
         accessible-label="Child selected test"
-        @change=${() => {
-          childSelectedMountChangeCount += 1;
-        }}
+        @change=${countChildSelectedMountChange}
       >
         <swc-tab tab-id="a">Tab A</swc-tab>
         <swc-tab tab-id="b" selected>Tab B</swc-tab>
