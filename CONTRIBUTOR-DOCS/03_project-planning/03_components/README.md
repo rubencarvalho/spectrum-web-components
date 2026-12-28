@@ -91,6 +91,7 @@
     - [Grid component accessibility specification](grid/component-accessibility-specification.md)
     - [Grid migration roadmap](grid/rendering-and-styling-migration-analysis.md)
 - Help Text
+    - [Help text migration plan](help-text/migration-plan.md)
     - [Help text migration roadmap](help-text/rendering-and-styling-migration-analysis.md)
 - Icon
     - [Icon component accessibility specification](icon/component-accessibility-specification.md)

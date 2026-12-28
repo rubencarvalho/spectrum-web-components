@@ -1,0 +1,98 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* The block size comes from the font size and line height alone. */
+
+:host {
+  display: block;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: fit-content;
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+.swc-HelpText {
+  --_swc-help-text-text-to-visual: var(--swc-help-text-text-to-visual, token("base-gap-medium"));
+  --_swc-help-text-line-height: var(--swc-help-text-line-height, var(--_swc-help-text-size-line-height, token("line-height-font-size-100")));
+
+  display: flex;
+  gap: var(--_swc-help-text-text-to-visual);
+  align-items: flex-start;
+  font-size: var(--swc-help-text-font-size, token("font-size-100"));
+  font-style: token("default-font-style");
+  font-weight: token("regular-font-weight");
+  line-height: var(--_swc-help-text-line-height);
+  color: var(--swc-help-text-content-color, token("neutral-subdued-content-color-default"));
+
+  &:lang(ja),
+  &:lang(zh),
+  &:lang(ko) {
+    --_swc-help-text-line-height: var(--swc-help-text-line-height, token("cjk-line-height-100"));
+  }
+}
+
+/* The icon is one line tall so it aligns with the first line of wrapping text. */
+.swc-HelpText-icon {
+  --swc-icon-color: var(--swc-help-text-content-color);
+  --swc-icon-inline-size: 1lh;
+  --swc-icon-block-size: 1lh;
+
+  display: flex;
+  flex-shrink: 0;
+}
+
+.swc-HelpText-text {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+:host([size="s"]) {
+  --swc-help-text-text-to-visual: token("base-gap-small");
+  --swc-help-text-font-size: token("font-size-75");
+  --_swc-help-text-size-line-height: token("line-height-font-size-75");
+}
+
+:host([size="l"]) {
+  --swc-help-text-text-to-visual: token("base-gap-large");
+  --swc-help-text-font-size: token("font-size-200");
+  --_swc-help-text-size-line-height: token("line-height-font-size-200");
+}
+
+:host([size="xl"]) {
+  --swc-help-text-text-to-visual: token("base-gap-extra-large");
+  --swc-help-text-font-size: token("font-size-300");
+  --_swc-help-text-size-line-height: token("line-height-font-size-300");
+}
+
+/* NOTE: `neutral` is the default variant */
+:host([variant="negative"]) {
+  --swc-help-text-content-color: token("negative-content-color-default");
+}
+
+:host([disabled]) {
+  --swc-help-text-content-color: token("disabled-content-color");
+}
+
+@media (forced-colors: active) {
+  .swc-HelpText {
+    --swc-help-text-content-color: CanvasText;
+  }
+
+  :host([disabled]) .swc-HelpText {
+    --swc-help-text-content-color: GrayText;
+  }
+}

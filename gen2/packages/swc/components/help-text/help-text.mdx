@@ -1,0 +1,84 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as HelpTextStories from './stories/help-text.stories';
+
+<Meta of={HelpTextStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A help text consists of:
+
+- **Message**: the text, provided through the default slot
+- **Icon** (optional): an alert icon, always shown for the `negative` variant
+
+<Canvas of={HelpTextStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+Four sizes are available: small (`s`), medium (`m`), large (`l`), and extra-large (`xl`). Medium is the default. Match the size of the field the help text belongs to.
+
+<Canvas of={HelpTextStories.Sizes} />
+
+### Variants
+
+Two variants are available:
+
+- **`neutral`**: default variant, for a hint or description
+- **`negative`**: for a validation message, shown in the error color with an alert icon
+
+An invalid `variant` value logs a warning in development and renders as `neutral`.
+
+<Canvas of={HelpTextStories.Variants} />
+
+## States
+
+### Disabled
+
+Set `disabled` to use the disabled text color. The text stays in the accessibility tree, so assistive technologies still read it. Disabled changes appearance only.
+
+<Canvas of={HelpTextStories.Disabled} />
+
+## Behaviors
+
+### Text wrapping
+
+The message wraps when the horizontal space is limited, and the icon stays aligned with the first line. Set a `max-inline-size` style on the component to constrain its width.
+
+<Canvas of={HelpTextStories.TextWrapping} />
+
+## Accessibility
+
+### Features
+
+The `<swc-help-text>` element implements several accessibility features:
+
+#### Semantics
+
+- The element has no role and is not focusable. Its text is read in browse mode.
+- The icon is decorative and hidden from assistive technologies. The message text carries the meaning.
+
+#### Describing a field
+
+- Give the help text an `id`, then set `accessible-describedby` on the field to that `id`. Assistive technologies announce the message as the description of the field.
+- The element adds no live region. A field decides when to announce a new message.
+
+#### Visual accessibility
+
+- The `negative` variant does not rely on color alone. It always shows an alert icon next to the message.
+- In forced colors mode, the text uses `CanvasText`, and `GrayText` when disabled.
+
+### Best practices
+
+- Write a hint that stays true while the field is valid, and a validation message that says what to fix.
+- A negative help text always shows its own icon. If the field already shows an error icon, such as `<swc-text-field>` with `field-status="invalid"`, use the field's `error-text` slot instead of a separate help text, so the message shows one icon.
+- Do not use `disabled` to hide a message. Remove the element when the message no longer applies.
+- Keep the message short. Do not put links or other interactive content in the slot.
+
+<Canvas of={HelpTextStories.Accessibility} />
+
+<DocsFooter />

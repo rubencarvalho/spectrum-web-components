@@ -1,0 +1,162 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Help text/Migration guide" />
+
+# Help text migration guide
+
+Replace `<sp-help-text>` with `<swc-help-text>`, link it to a field with `accessible-describedby`, and update the styling overrides.
+
+## Installation
+
+```bash
+# Remove
+yarn remove @spectrum-web-components/help-text
+
+# Add
+yarn add @adobe/spectrum-wc
+```
+
+Update your import:
+
+```js
+// Before
+import '@spectrum-web-components/help-text/sp-help-text.js';
+
+// After
+import '@adobe/spectrum-wc/components/help-text/swc-help-text.js';
+```
+
+> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath registers and loads only that component's bundle.
+
+## What changed
+
+### Renamed
+
+| Area             | Spectrum 1 (`sp-help-text`)                          | Spectrum 2 (`swc-help-text`)                               |
+| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| Tag              | `sp-help-text`                                       | `swc-help-text`                                            |
+| Import path      | `@spectrum-web-components/help-text/sp-help-text.js` | `@adobe/spectrum-wc/components/help-text/swc-help-text.js` |
+| CSS custom props | `--mod-helptext-*`                                   | `--swc-help-text-*` (see [Styling](#styling))              |
+
+### Added in Spectrum 2
+
+| Area       | Spectrum 2 (`swc-help-text`)                                                    |
+| ---------- | ------------------------------------------------------------------------------- |
+| `size`     | Defaults to `m` and reflects to the attribute. Set it to match the field.       |
+| `disabled` | A reflected boolean property. It changes the text and icon color, nothing else. |
+
+### Removed in Spectrum 2
+
+| Removed                                              | Replacement                                                                                                                               |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `ManageHelpText` mixin and the `HelpTextManager` API | Use the `description` and `error-text` slots of `<swc-text-field>`, or link a standalone `<swc-help-text>` with `accessible-describedby`. |
+| `help-text` and `negative-help-text` field slots     | Same as above. Fields no longer discover a slotted `<sp-help-text>`.                                                                      |
+| `icon` attribute                                     | Remove it. The `negative` variant always shows the alert icon.                                                                            |
+| `--mod-helptext-*` overrides                         | `--swc-help-text-*` equivalents (see [Styling](#styling)).                                                                                |
+
+## Update your code
+
+### 1. Rename the tag, remove `icon`, and set the size
+
+The `size` attribute defaults to `m`. Set it to match your field. The `negative` variant always shows the alert icon, so remove `icon`.
+
+```html
+<!-- Before -->
+<sp-help-text variant="negative" icon>Enter a name to continue.</sp-help-text>
+
+<!-- After -->
+<swc-help-text variant="negative" size="m">
+  Enter a name to continue.
+</swc-help-text>
+```
+
+### 2. Link the help text to the field
+
+Spectrum 1 fields discovered a slotted `<sp-help-text>`. Spectrum 2 fields do not. Give the help text an `id` and reference it from the field.
+
+```html
+<!-- Before -->
+<sp-textfield label="Name">
+  <sp-help-text slot="help-text">Use your legal name.</sp-help-text>
+  <sp-help-text slot="negative-help-text">
+    Enter a name to continue.
+  </sp-help-text>
+</sp-textfield>
+
+<!-- After -->
+<swc-text-field
+  accessible-label="Name"
+  accessible-describedby="name-help"
+></swc-text-field>
+<swc-help-text id="name-help">Use your legal name.</swc-help-text>
+
+<!-- A validation message uses the negative variant -->
+<swc-help-text id="name-error" variant="negative">
+  Enter a name to continue.
+</swc-help-text>
+```
+
+When the field is a `<swc-text-field>`, prefer its own `description` and `error-text` slots, which show the message in the right place and switch on validation for you. See the [Text field migration guide](?path=/docs/components-text-field-migration-guide--docs).
+
+## Accessibility
+
+- The element has no role. A field announces the text through `accessible-describedby`. See [step 2](#2-link-the-help-text-to-the-field).
+- The icon is hidden from assistive technologies. Put the meaning in the message text instead of relying on the icon or the color.
+- `disabled` does not remove the text from the accessibility tree.
+
+## Styling
+
+{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+
+Spectrum 2 exposes only the custom properties that change by variant, size, state, or language, on `<swc-help-text>`.
+
+<div
+  style={{
+    borderLeft: '4px solid #dba842',
+    background: 'rgba(219, 168, 66, 0.12)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
+  <code>{'--mod-helptext-*'}</code> properties <strong>do not apply</strong> to{' '}
+  <code>{'<swc-help-text>'}</code>. Remove or replace every{' '}
+  <code>{'--mod-helptext-*'}</code> override with the{' '}
+  <code>{'--swc-help-text-*'}</code> equivalents below.
+</div>
+
+### Public custom properties
+
+{/* @todo Replace the Description column with the `@cssprop` JSDoc descriptions from `<swc-help-text>`'s CEM entry once they are added in a follow-up PR. */}
+
+| Custom property                  | Description                       |
+| -------------------------------- | --------------------------------- |
+| `--swc-help-text-content-color`  | Color of the text and the icon    |
+| `--swc-help-text-font-size`      | Font size of the text             |
+| `--swc-help-text-line-height`    | Line height of the text           |
+| `--swc-help-text-text-to-visual` | Gap between the icon and the text |
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-help-text-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them will break without
+  warning on minor releases.
+</div>
+
+## Checklist
+
+- [ ] Update imports
+- [ ] Rename all `<sp-help-text>` to `<swc-help-text>`
+- [ ] Set `size` to match the field
+- [ ] Replace `ManageHelpText` and the `help-text` and `negative-help-text` slots with `accessible-describedby` or the field's own slots
+- [ ] Remove the `icon` attribute from every `negative` help text
+- [ ] Replace `--mod-helptext-*` overrides with `--swc-help-text-*` equivalents
