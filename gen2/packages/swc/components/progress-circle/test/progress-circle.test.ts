@@ -237,6 +237,54 @@ export const AttributeRemovalResetsTest: Story = {
   },
 };
 
+export const LabelRemovalTest: Story = {
+  render: () => html`
+    <swc-progress-circle progress="50" label="Uploading"></swc-progress-circle>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<ProgressCircle>(
+      canvasElement,
+      'swc-progress-circle'
+    );
+
+    await step(
+      'falls back to the default name when the label attribute is removed',
+      () =>
+        withWarningSpy(async () => {
+          expect(el.getAttribute('aria-label'), 'explicit label applied').toBe(
+            'Uploading'
+          );
+
+          el.removeAttribute('label');
+          // Rejects if `updated()` throws.
+          await el.updateComplete;
+
+          expect(el.label, 'label resets to its default').toBe('');
+          expect(
+            el.getAttribute('aria-label'),
+            'stale label is replaced by the default name'
+          ).toBe('Loading');
+        })
+    );
+
+    await step('accepts an undefined label from a framework binding', () =>
+      withWarningSpy(async () => {
+        el.label = 'Saving';
+        await el.updateComplete;
+        expect(el.getAttribute('aria-label'), 'label applied').toBe('Saving');
+
+        (el as unknown as { label: string | undefined }).label = undefined;
+        await el.updateComplete;
+
+        expect(
+          el.getAttribute('aria-label'),
+          'stale label is replaced by the default name'
+        ).toBe('Loading');
+      })
+    );
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // TEST: Light DOM (no default slot)
 // ──────────────────────────────────────────────────────────────

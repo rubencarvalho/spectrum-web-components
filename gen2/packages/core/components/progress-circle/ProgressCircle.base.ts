@@ -23,6 +23,7 @@ import {
   isDebug,
   numberAttribute,
   parseNumericText,
+  stringAttribute,
   validateEnum,
   warnIf,
 } from '@adobe/spectrum-wc-core/utils/index.js';
@@ -93,7 +94,7 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
    * @todo Localize the default "Loading" fallback via LanguageResolutionController
    * once a runtime i18n system for static strings is available.
    */
-  @property({ type: String })
+  @property({ type: String, converter: stringAttribute('') })
   public label = '';
 
   /**
@@ -237,7 +238,8 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
     }
 
     if (changes.has('label')) {
-      if (this.label.length) {
+      // A framework can assign `undefined` or `null` to clear the label.
+      if (this.label?.length) {
         this.setAttribute('aria-label', this.label);
       } else if (changes.get('label') === this.getAttribute('aria-label')) {
         this.removeAttribute('aria-label');
@@ -255,7 +257,7 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
         {
           type: 'accessibility',
           issues: [
-            'value supplied to the "label" attribute, which will be displayed visually as part of the element, or',
+            'value supplied to the "label" attribute, which names the element for assistive technology and is not rendered visually, or',
             'value supplied to the "aria-label" attribute, which will only be provided to screen readers, or',
             'an element ID reference supplied to the "aria-labelledby" attribute, which will be provided by screen readers and will need to be managed manually by the parent application.',
           ],
