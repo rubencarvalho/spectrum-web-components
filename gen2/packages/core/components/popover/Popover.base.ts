@@ -306,9 +306,23 @@ export abstract class PopoverBase extends SpectrumElement {
    */
   private _pendingFocusOnOpen = false;
 
+  /** Set on a reconnect; consumed by the next `updated()`. */
+  private _reconnected = false;
+
   // ──────────────────
   //     LIFECYCLE
   // ──────────────────
+
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    // Disconnecting unwires the trigger and the browser drops the surface out
+    // of the top layer, so a popover that is moved or added back has to
+    // restore both. Nothing changed as far as Lit is concerned, so ask.
+    if (this.hasUpdated) {
+      this._reconnected = true;
+      this.requestUpdate();
+    }
+  }
 
   public override disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -350,7 +364,11 @@ export abstract class PopoverBase extends SpectrumElement {
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
+    const reconnected = this._reconnected;
+    this._reconnected = false;
+
     if (
+      reconnected ||
       changedProperties.has('for') ||
       changedProperties.has('triggerElement') ||
       changedProperties.has('modal') ||
@@ -373,13 +391,14 @@ export abstract class PopoverBase extends SpectrumElement {
         'aria-expanded',
         String(this.open)
       );
-    } else if (this.open && changedProperties.has('modal')) {
+    } else if (this.open && (reconnected || changedProperties.has('modal'))) {
       // `modal` toggled while open: the render swapped the internal element
       // between a `<div popover="auto">` and a `<dialog>`. Lit removed the old
       // element (the browser closes a disconnected top-layer element), so the
       // newly rendered element is present but never went through its show API.
       // Re-show so the correct mode engages (e.g. `showModal()` traps focus),
-      // without re-emitting `swc-open` for a popover that never closed.
+      // without re-emitting `swc-open` for a popover that never closed. A
+      // reconnect is the same case: the surface left the top layer on removal.
       this._show(true);
     } else if (
       this.open &&
@@ -550,8 +569,13 @@ export abstract class PopoverBase extends SpectrumElement {
     // popover that never opened.
     if (this.modal) {
       const dialog = element as HTMLDialogElement;
-      let shown = dialog.open;
+      // Removing an open dialog from the document takes it out of the top
+      // layer but leaves its `open` attribute, so `open` alone does not mean
+      // it is showing as a modal.
+      let shown = dialog.open && dialog.matches(':modal');
       if (!shown) {
+        // `showModal()` throws on a dialog that is still marked open.
+        dialog.removeAttribute('open');
         // `showModal()` synchronously moves focus into the dialog, scrolling the
         // page to it, and has no `preventScroll` option. Positioning is async, so
         // the surface is still at its 0,0 origin when focus lands. Capture and
