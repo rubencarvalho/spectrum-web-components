@@ -56,7 +56,7 @@ Index of shared, reusable resources in gen2: controllers, mixins, utilities, and
 
 | Mixin | What it does | Used by |
 | --- | --- | --- |
-| `SizedMixin` | Reactive `size` property with per-component valid-size enforcement | `button`, `button-group`, `badge`, `card`, `accordion`, `status-light`, `divider`, `dropzone`, `icon`, `infield-button`, `meter`, `progress-bar`, `progress-circle`, `action-group`, `menu`, `menu-item`, `radio-group` |
+| `SizedMixin` | Reactive `size` property with per-component valid-size enforcement | `button`, `button-group`, `badge`, `card`, `accordion`, `status-light`, `divider`, `dropzone`, `icon`, `infield-button`, `clear-button`, `meter`, `progress-bar`, `progress-circle`, `action-group`, `menu`, `menu-item`, `radio-group` |
 | `LinearProgressMixin` | Shared value/label/percent-format logic for linear-progress components | `progress-bar`, `meter` |
 | `LabellingMixin` | Renders and associates visible or programmatic field labels | `text-field`, `radio-group` |
 | `FieldDescriptionMixin` | Renders and associates field descriptions and invalid-state error text | `text-field`, `radio-group` |

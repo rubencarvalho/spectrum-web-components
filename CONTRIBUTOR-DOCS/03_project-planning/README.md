@@ -38,6 +38,7 @@
     - Card
     - Checkbox
     - Checkbox Group
+    - Clear Button
     - Close Button
     - Color Field
     - Color Handle
