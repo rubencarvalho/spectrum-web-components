@@ -33,8 +33,10 @@ import { ActionButton } from '@adobe/spectrum-wc/components/action-button/Action
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import {
   DragAndDropController,
+} from '@adobe/spectrum-wc-core/controllers/drag-and-drop-controller/index.js';
+import {
   FocusgroupNavigationController,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
+} from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
   deepContains,

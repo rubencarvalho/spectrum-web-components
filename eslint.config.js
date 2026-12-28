@@ -128,6 +128,13 @@ const importExtensionsRule = [
 // ESLint Flat Config
 // ────────────────────────────────────────────────────────────────────────────────
 
+// Shared by the gen2 core and swc component blocks below.
+const CONTROLLERS_BARREL_RESTRICTION = {
+  regex: '^@adobe/spectrum-wc-core/controllers(/index\\.js)?$',
+  message:
+    'Import each controller from its own path, such as `@adobe/spectrum-wc-core/controllers/hover-controller/index.js`. The barrel loads every controller and its dependencies.',
+};
+
 export default defineConfig([
   // Global ignores
   {
@@ -462,8 +469,25 @@ export default defineConfig([
               message:
                 'Workflow icon element modules register globally. Render the `Icon_*` SVG function inside `<swc-icon>` instead.',
             },
+            CONTROLLERS_BARREL_RESTRICTION,
           ],
         },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // gen2 core component modules: import each controller from its own path.
+  // The controllers barrel re-exports every controller, so importing from it
+  // loads `colorjs.io` and `@floating-ui/dom` for components that use neither.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['gen2/packages/core/components/**/*.ts'],
+    ignores: ['**/stories/**', '**/test/**', '**/*.stories.ts', '**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [CONTROLLERS_BARREL_RESTRICTION] },
       ],
     },
   },

@@ -13,7 +13,9 @@
 import { CSSResultArray, html, TemplateResult } from 'lit';
 import { queryAssignedElements } from 'lit/decorators.js';
 
-import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/index.js';
+import {
+  FocusgroupNavigationController,
+} from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { getActiveElement } from '@adobe/spectrum-wc-core/utils/index.js';
 

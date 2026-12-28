@@ -263,7 +263,15 @@
       "types": "./dist/controllers/color-controller/index.d.ts",
       "import": "./dist/controllers/color-controller/index.js"
     },
+    "./controllers/drag-and-drop-controller": {
+      "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
+      "import": "./dist/controllers/drag-and-drop-controller/index.js"
+    },
     "./controllers/drag-and-drop-controller.js": {
+      "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
+      "import": "./dist/controllers/drag-and-drop-controller/index.js"
+    },
+    "./controllers/drag-and-drop-controller/index.js": {
       "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
       "import": "./dist/controllers/drag-and-drop-controller/index.js"
     },
@@ -278,6 +286,14 @@
     "./controllers/focus-group-navigation-controller.js": {
       "types": "./dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.d.ts",
       "import": "./dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.js"
+    },
+    "./controllers/focusgroup-navigation-controller": {
+      "types": "./dist/controllers/focusgroup-navigation-controller/index.d.ts",
+      "import": "./dist/controllers/focusgroup-navigation-controller/index.js"
+    },
+    "./controllers/focusgroup-navigation-controller/index.js": {
+      "types": "./dist/controllers/focusgroup-navigation-controller/index.d.ts",
+      "import": "./dist/controllers/focusgroup-navigation-controller/index.js"
     },
     "./controllers/hover-controller.js": {
       "types": "./dist/controllers/hover-controller/index.d.ts",
@@ -315,7 +331,15 @@
       "types": "./dist/controllers/placement-controller/index.d.ts",
       "import": "./dist/controllers/placement-controller/index.js"
     },
+    "./controllers/slot-attribute-propagation-controller": {
+      "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
+      "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
+    },
     "./controllers/slot-attribute-propagation-controller.js": {
+      "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
+      "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
+    },
+    "./controllers/slot-attribute-propagation-controller/index.js": {
       "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
       "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
     },

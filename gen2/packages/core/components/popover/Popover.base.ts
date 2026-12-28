@@ -15,10 +15,14 @@ import { property } from 'lit/decorators.js';
 
 import {
   PageScrollLockController,
+} from '@adobe/spectrum-wc-core/controllers/page-scroll-lock-controller/index.js';
+import {
   PlacementController,
-  TriggerPressController,
   type VirtualTrigger,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
+} from '@adobe/spectrum-wc-core/controllers/placement-controller/index.js';
+import {
+  TriggerPressController,
+} from '@adobe/spectrum-wc-core/controllers/trigger-press-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
   deepContains,
