@@ -333,6 +333,92 @@ export const SlotchangeTest: Story = {
   },
 };
 
+type TestButton = HTMLElement & {
+  disabled: boolean;
+  updateComplete: Promise<boolean>;
+};
+
+export const InitiallyDisabledReenableTest: Story = {
+  render: () => html`
+    <swc-button-group disabled>
+      <swc-button>Save</swc-button>
+      <swc-button disabled>Delete</swc-button>
+      <swc-button>Cancel</swc-button>
+    </swc-button-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<ButtonGroup>(
+      canvasElement,
+      'swc-button-group'
+    );
+    const [save, del, cancel] = Array.from(
+      canvasElement.querySelectorAll('swc-button')
+    ) as TestButton[];
+
+    await step(
+      'restores each button when a group that started disabled is enabled',
+      async () => {
+        // Let the first `slotchange` run while the group is still disabled.
+        await new Promise((r) => requestAnimationFrame(r));
+        expect(save.disabled, 'save forced disabled').toBe(true);
+
+        group.disabled = false;
+        await group.updateComplete;
+        for (const btn of [save, del, cancel]) {
+          await btn.updateComplete;
+        }
+
+        expect(save.disabled, 'save is enabled again').toBe(false);
+        expect(del.disabled, 'delete keeps its own disabled state').toBe(true);
+        expect(cancel.disabled, 'cancel is enabled again').toBe(false);
+      }
+    );
+  },
+};
+
+export const DisabledSlotchangeReenableTest: Story = {
+  render: () => html`
+    <swc-button-group>
+      <swc-button>Save</swc-button>
+      <swc-button>Cancel</swc-button>
+    </swc-button-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<ButtonGroup>(
+      canvasElement,
+      'swc-button-group'
+    );
+    const [save, cancel] = Array.from(
+      canvasElement.querySelectorAll('swc-button')
+    ) as TestButton[];
+
+    await step(
+      're-enables existing buttons after a button is added while disabled',
+      async () => {
+        group.disabled = true;
+        await group.updateComplete;
+
+        const added = document.createElement('swc-button') as TestButton;
+        added.textContent = 'Added';
+        group.appendChild(added);
+        await new Promise((r) => requestAnimationFrame(r));
+        await added.updateComplete;
+        expect(added.disabled, 'added button is forced disabled').toBe(true);
+
+        group.disabled = false;
+        await group.updateComplete;
+        for (const btn of [save, cancel, added]) {
+          await btn.updateComplete;
+        }
+
+        expect(save.disabled, 'save is enabled again').toBe(false);
+        expect(cancel.disabled, 'cancel is enabled again').toBe(false);
+        expect(added.disabled, 'added button is enabled again').toBe(false);
+      }
+    );
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────

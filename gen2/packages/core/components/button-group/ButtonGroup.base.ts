@@ -103,11 +103,12 @@ export abstract class ButtonGroupBase extends SizedMixin(SpectrumElement, {
   private buttons!: ButtonBase[];
 
   /**
-   * Tracks buttons that were individually disabled before the group
-   * forced all children disabled. Used to restore their state when
-   * the group becomes enabled again.
+   * Tracks the buttons this group disabled itself, so only those are
+   * re-enabled when the group becomes enabled again. A button that was
+   * already disabled is never added, which keeps its own state intact
+   * however many times the disabled state is propagated.
    */
-  private individuallyDisabled = new WeakSet<ButtonBase>();
+  private groupDisabled = new WeakSet<ButtonBase>();
 
   private readonly _sizePropagation = new SlotAttributePropagationController(
     this,
@@ -176,17 +177,17 @@ export abstract class ButtonGroupBase extends SizedMixin(SpectrumElement, {
   private propagateDisabledToChildren(): void {
     for (const button of this.buttons) {
       if (this.disabled) {
-        if (button.disabled) {
-          this.individuallyDisabled.add(button);
+        if (!button.disabled) {
+          button.disabled = true;
+          this.groupDisabled.add(button);
         }
-        button.disabled = true;
-      } else {
-        button.disabled = this.individuallyDisabled.has(button);
+      } else if (this.groupDisabled.has(button)) {
+        button.disabled = false;
       }
     }
 
     if (!this.disabled) {
-      this.individuallyDisabled = new WeakSet();
+      this.groupDisabled = new WeakSet();
     }
   }
 }
