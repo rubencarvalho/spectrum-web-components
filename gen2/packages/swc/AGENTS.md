@@ -15,8 +15,8 @@ swc/
 │       ├── stories/
 │       └── test/
 ├── stylesheets/       # Generated design tokens and typography (do not edit by hand)
-├── utils/             # test-utils.ts, a11y-helpers.ts
-└── .storybook/        # Storybook config, decorators, custom addons
+├── utils/             # id.ts (unique ID helper)
+└── .storybook/        # Storybook config, decorators, docs blocks, helpers
 ```
 
 Use [Badge](./components/badge/) as the reference implementation.
